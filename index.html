@@ -1733,11 +1733,11 @@ function createJsonResponse(obj) {
 
                 if (kesediaanStatus) {
                     const labelKesediaan = isBersedia
-                        ? '[X] BERSEDIA menerima bantuan layanan ketenagalistrikan'
-                        : '[X] TIDAK BERSEDIA menerima bantuan dan meminta pembatalan';
+                        ? '[X]'
+                        : '[X]';
                     targetPage.drawText(labelKesediaan, {
-                        x: 42,
-                        y: height * 0.36,
+                        x: 45,
+                        y: height * 0.5,
                         size: 8.5,
                         font: fontBold,
                         color: PDFLib.rgb(0.05, 0.1, 0.25)
@@ -1746,8 +1746,8 @@ function createJsonResponse(obj) {
 
                 if (alasanText) {
                     targetPage.drawText(`Alasan / Catatan: ${alasanText}`, {
-                        x: 42,
-                        y: height * 0.335,
+                        x: 43,
+                        y: height * 0.5,
                         size: 8.5,
                         font: fontRegular,
                         color: PDFLib.rgb(0.1, 0.1, 0.1)
