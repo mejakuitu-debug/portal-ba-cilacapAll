@@ -1087,7 +1087,7 @@ function createJsonResponse(obj) {
                 if (result.status === 'success' && Array.isArray(result.data)) {
                     // Normalisasi link kolom BU dengan fallback kolom BT
                     allSchools = result.data.map(row => {
-                        const resolvedUrl = (row.linkBU && row.linkBU.trim() !== '')
+                        const resolvedUrl = (row.linkBT && row.linkBT.trim() !== '')
                             ? row.linkBU.trim()
                             : (row.linkBT && row.linkBT.trim() !== '')
                                 ? row.linkBT.trim()
