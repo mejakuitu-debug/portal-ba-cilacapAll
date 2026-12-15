@@ -396,6 +396,22 @@
 
                         <label for="editAlasanKesediaan" style="font-size:12px; display:block; margin-bottom:4px;">Alasan (Jika Tidak Bersedia / Catatan Tambahan)</label>
                         <textarea id="editAlasanKesediaan" rows="2" placeholder="Tuliskan alasan jika tidak bersedia atau catatan tambahan..." style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; background:#fff;"></textarea>
+
+                        <!-- Kalibrasi Koordinat Kotak Centang X (Opsional) -->
+                        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:8px; font-size:11px; color:#475569;">
+                            <div>
+                                <label for="checkPosX">Kotak X (%)</label>
+                                <input id="checkPosX" type="number" step="0.5" value="11.9" min="5" max="50" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+                            </div>
+                            <div>
+                                <label for="checkBersediaY">Y Bersedia (%)</label>
+                                <input id="checkBersediaY" type="number" step="0.5" value="37.1" min="10" max="80" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+                            </div>
+                            <div>
+                                <label for="checkTidakBersediaY">Y Tdk Bersedia (%)</label>
+                                <input id="checkTidakBersediaY" type="number" step="0.5" value="33.5" min="10" max="80" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+                            </div>
+                        </div>
                     </div>
 
                     <div style="background:#f1f5f9; padding:12px; border-radius:8px;">
@@ -1731,26 +1747,37 @@ function createJsonResponse(obj) {
                 const namaPenandatangan = document.getElementById('editNamaPenandatangan').value.trim();
                 const jabatanPenandatangan = document.getElementById('editJabatanPenandatangan').value.trim();
 
-                if (kesediaanStatus) {
-                    const labelKesediaan = isBersedia
-                        ? '[X]'
-                        : '[X]';
-                    targetPage.drawText(labelKesediaan, {
-                        x: 45,
-                        y: height * 0.5,
-                        size: 8.5,
+                // Koordinat tepat di dalam kotak ☐ sebelah kiri BERSEDIA / TIDAK BERSEDIA
+                const checkXPercent = Number(document.getElementById('checkPosX')?.value || 11.9) / 100;
+                const bersediaYPercent = Number(document.getElementById('checkBersediaY')?.value || 37.1) / 100;
+                const tidakBersediaYPercent = Number(document.getElementById('checkTidakBersediaY')?.value || 33.5) / 100;
+
+                if (isBersedia) {
+                    targetPage.drawText('X', {
+                        x: width * checkXPercent,
+                        y: height * bersediaYPercent,
+                        size: 10,
                         font: fontBold,
-                        color: PDFLib.rgb(0.05, 0.1, 0.25)
+                        color: PDFLib.rgb(0, 0, 0)
+                    });
+                } else if (isTidakBersedia) {
+                    targetPage.drawText('X', {
+                        x: width * checkXPercent,
+                        y: height * tidakBersediaYPercent,
+                        size: 10,
+                        font: fontBold,
+                        color: PDFLib.rgb(0, 0, 0)
                     });
                 }
 
+                // Tulis alasan tepat di atas garis titik-titik "Alasan jika tidak bersedia: .........."
                 if (alasanText) {
-                    targetPage.drawText(`Alasan / Catatan: ${alasanText}`, {
-                        x: 43,
-                        y: height * 0.5,
-                        size: 8.5,
+                    targetPage.drawText(alasanText, {
+                        x: width * 0.305,
+                        y: height * 0.280,
+                        size: 9,
                         font: fontRegular,
-                        color: PDFLib.rgb(0.1, 0.1, 0.1)
+                        color: PDFLib.rgb(0, 0, 0)
                     });
                 }
 
