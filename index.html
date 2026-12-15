@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Berita Acara (BA) Digitalisasi Sekolah - Kab. Cilacap</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        pln: {
+                            blue: '#005689',
+                            cyan: '#00A3E0',
+                            yellow: '#FFD100',
+                            dark: '#0F172A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for clean UI */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: #0284c7; }
+            50% { border-color: #38bdf8; }
+        }
+        .drag-active {
+            animation: pulse-border 1.5s infinite;
+            background-color: #f0f9ff !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Status Banner (Live vs Demo Mode) -->
+    <div id="connectionBanner" class="bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs sm:text-sm transition-colors duration-300">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-amber-900">
+                <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+                <span id="statusText">
+                    <strong>Mode Pratinjau (Data Sampel Spreadsheet):</strong> Menampilkan data sampel nyata dari <em>CILACAP BA</em>. Hubungkan URL Google Apps Script untuk sinkronisasi 100% baris & upload langsung ke Google Drive.
+                </span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openSetupModal('guide')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-medium text-xs shadow-sm transition">
+                    <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+                    <span>Kode Backend & Setup</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="bg-gradient-to-r from-slate-900 via-sky-900 to-blue-900 text-white shadow-lg relative overflow-hidden">
+        <!-- Decorative Background Pattern -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="grid-pattern" width="32" height="32" patternUnits="userSpaceOnUse">
+                        <path d="M 32 0 L 0 0 0 32" fill="none" stroke="white" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#grid-pattern)" />
+            </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="space-y-2 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 text-xs font-semibold tracking-wide uppercase">
+                        <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span>Program Digitalisasi Sekolah • Kabupaten Cilacap</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                        Portal Berita Acara (BA) Digitalisasi Sekolah - Kab. Cilacap
+                    </h1>
+                    <p class="text-sky-100/90 text-sm sm:text-base leading-relaxed">
+                        Cari nama sekolah atau NPSN Anda, unduh dokumen Berita Acara (BA) resmi, bubuhkan tanda tangan & stempel sekolah, lalu unggah kembali ke sistem.
+                    </p>
+                </div>
+
+                <!-- Action Buttons & Quick Links -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="refreshData()" id="btnRefresh" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-medium transition backdrop-blur-sm">
+                        <i data-lucide="refresh-cw" class="w-4 h-4" id="refreshIcon"></i>
+                        <span>Segarkan Data</span>
+                    </button>
+                    <button onclick="openSetupModal('config')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm shadow-md transition">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span>Konfigurasi Apps Script</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Statistics Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-7">
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-sky-400/20 flex items-center justify-center text-sky-300 shrink-0">
+                        <i data-lucide="school" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-sky-200 font-medium">Total Sekolah</p>
+                        <p id="statTotalSekolah" class="text-xl sm:text-2xl font-bold text-white">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-400/20 flex items-center justify-center text-indigo-300 shrink-0">
+                        <i data-lucide="map-pin" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-sky-200 font-medium">Total Kecamatan</p>
+                        <p id="statTotalKecamatan" class="text-xl sm:text-2xl font-bold text-white">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-amber-400/20 flex items-center justify-center text-amber-300 shrink-0">
+                        <i data-lucide="layers" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-sky-200 font-medium">Jenjang Pendidikan</p>
+                        <p id="statTotalJenjang" class="text-xl sm:text-2xl font-bold text-white">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-400/20 flex items-center justify-center text-emerald-300 shrink-0">
+                        <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-sky-200 font-medium">BA Terunggah</p>
+                        <p id="statTotalUploaded" class="text-xl sm:text-2xl font-bold text-white">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- 3-Step Quick Instruction Bar for Schools -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="flex items-start gap-3">
+                    <span class="w-7 h-7 rounded-full bg-sky-100 text-sky-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Cari Sekolah Anda</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Ketik Nama Sekolah, NPSN, atau IDPEL pada kolom pencarian di bawah.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3">
+                    <span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Download & Tandatangani BA</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Klik <strong>Download / Lihat BA</strong>, cetak/bubuhkan TTD Kepala Sekolah & Stempel.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3">
+                    <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Upload Kembali ke Drive</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Klik tombol <strong>Upload BA TTD</strong> pada kartu sekolah untuk menyimpan ke folder pusat.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search, Filters & View Mode Controls -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <!-- Search Input -->
+                <div class="lg:col-span-5 relative">
+                    <label for="searchInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Cari Nama Sekolah / NPSN / IDPEL</label>
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Contoh: GOMBOLHARJO, 20300580, atau 52450..."
+                            class="w-full pl-10 pr-9 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 focus:bg-white transition"
+                        >
+                        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Kecamatan -->
+                <div class="lg:col-span-3">
+                    <label for="filterKecamatan" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Filter Kecamatan</label>
+                    <div class="relative">
+                        <select id="filterKecamatan" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 focus:bg-white transition appearance-none pr-9">
+                            <option value="ALL">Semua Kecamatan</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <!-- Filter Jenjang -->
+                <div class="lg:col-span-2">
+                    <label for="filterJenjang" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Filter Jenjang</label>
+                    <div class="relative">
+                        <select id="filterJenjang" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 focus:bg-white transition appearance-none pr-9">
+                            <option value="ALL">Semua Jenjang</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <!-- View Mode Switcher -->
+                <div class="lg:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Tampilan Data</label>
+                    <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                        <button id="viewGroupedBtn" onclick="setViewMode('grouped')" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-sky-700 shadow-sm transition">
+                            <i data-lucide="folder-tree" class="w-3.5 h-3.5"></i>
+                            <span>Per Kec.</span>
+                        </button>
+                        <button id="viewTableBtn" onclick="setViewMode('table')" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                            <i data-lucide="table" class="w-3.5 h-3.5"></i>
+                            <span>Tabel</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Filter Bar & Result Counter -->
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+                <div class="flex items-center gap-2">
+                    <span>Menampilkan <strong id="showingCount" class="text-slate-900">0</strong> dari <strong id="totalCount" class="text-slate-900">0</strong> data sekolah</span>
+                    <span id="filterBadge" class="hidden px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 font-medium">Filter Aktif</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <select id="filterStatus" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                        <option value="ALL">Status: Semua Dokumen</option>
+                        <option value="READY">Siap Download (Link Tersedia)</option>
+                        <option value="UPLOADED">Sudah Upload BA TTD</option>
+                        <option value="PENDING_UPLOAD">Belum Upload BA TTD</option>
+                    </select>
+                    <button onclick="resetAllFilters()" class="text-sky-600 hover:text-sky-800 font-medium hover:underline">Reset Filter</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Skeleton State -->
+        <div id="loadingState" class="hidden py-12 text-center space-y-3">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 animate-spin">
+                <i data-lucide="loader-2" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-medium text-slate-700">Mengambil data terbaru dari Google Spreadsheet CILACAP BA...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 mx-auto">
+                <i data-lucide="search-x" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Data sekolah tidak ditemukan</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">Coba periksa kembali ejaan nama sekolah, NPSN, atau ubah filter Kecamatan dan Jenjang.</p>
+            <button onclick="resetAllFilters()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Tampilkan Semua Sekolah</span>
+            </button>
+        </div>
+
+        <!-- Results Container (Grouped Cards or Table) -->
+        <div id="resultsContainer" class="space-y-6"></div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sky-600"></span>
+                <span>Portal Administrasi Berita Acara Digitalisasi Sekolah • Kabupaten Cilacap</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="https://docs.google.com/spreadsheets/d/1UVeF4zTTUXlQ-gSzGmZEU2614qCNLInLr5QgnOiZZbg/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-slate-600 hover:text-sky-600 transition">
+                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                    <span>Spreadsheet Sumber (CILACAP BA)</span>
+                </a>
+                <a href="https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-slate-600 hover:text-sky-600 transition">
+                    <i data-lucide="folder-check" class="w-3.5 h-3.5"></i>
+                    <span>Folder Drive Upload BA</span>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL 1: UPLOAD DOKUMEN BA BERTANDATANGAN KE GOOGLE DRIVE
+    ====================================================================== -->
+    <div id="uploadModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+            <!-- Backdrop -->
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeUploadModal()"></div>
+
+            <!-- Modal Panel -->
+            <div class="relative inline-block w-full max-w-lg bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 border border-slate-200">
+                <!-- Modal Header -->
+                <div class="bg-gradient-to-r from-sky-800 to-blue-900 px-6 py-4 flex items-center justify-between text-white">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+                            <i data-lucide="upload-cloud" class="w-5 h-5 text-sky-200"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold leading-snug" id="modal-title">Upload Berita Acara (BA) Bertandatangan</h3>
+                            <p class="text-xs text-sky-200">File akan tersimpan ke Google Drive Pusat Cilacap</p>
+                        </div>
+                    </div>
+                    <button onclick="closeUploadModal()" class="text-sky-200 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="p-6 space-y-5">
+                    <!-- Selected School Summary Box -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="modalSchoolJenjang" class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold uppercase">SD</span>
+                            <span id="modalSchoolNpsn" class="text-xs font-mono text-slate-500">NPSN: -</span>
+                        </div>
+                        <h4 id="modalSchoolName" class="text-sm font-bold text-slate-900">-</h4>
+                        <p id="modalSchoolMeta" class="text-xs text-slate-500">Kec. - • IDPEL: -</p>
+                    </div>
+
+                    <!-- Step 1 Reminder (Download Link) -->
+                    <div id="modalDownloadBox" class="flex items-center justify-between gap-3 p-3 rounded-xl bg-indigo-50/80 border border-indigo-100">
+                        <div class="text-xs text-indigo-900">
+                            <p class="font-semibold">Belum punya dokumen BA-nya?</p>
+                            <p class="text-indigo-700/80">Unduh dulu file asli dari kolom BU/BT sebelum mengunggah.</p>
+                        </div>
+                        <a id="modalDownloadLink" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Download BA</span>
+                        </a>
+                    </div>
+
+                    <!-- Drag & Drop File Zone -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih File BA yang Sudah Ditandatangani & Distempel <span class="text-rose-500">*</span></label>
+                        <div id="dropZone" class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:border-sky-500 hover:bg-sky-50/40 transition cursor-pointer relative">
+                            <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileSelect(event)">
+                            <div id="dropZoneDefault" class="space-y-2 pointer-events-none">
+                                <div class="w-11 h-11 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mx-auto">
+                                    <i data-lucide="file-up" class="w-5 h-5"></i>
+                                </div>
+                                <p class="text-sm font-semibold text-slate-800">Klik untuk pilih file atau seret ke area ini</p>
+                                <p class="text-xs text-slate-500">Format: <strong>PDF, JPG, atau PNG</strong> (Maksimal 10 MB)</p>
+                            </div>
+
+                            <!-- Selected File Preview -->
+                            <div id="dropZoneSelected" class="hidden flex items-center justify-between gap-3 bg-white border border-sky-200 rounded-xl p-3 text-left relative z-10">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                        <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p id="selectedFileName" class="text-xs font-bold text-slate-900 truncate">dokumen.pdf</p>
+                                        <p id="selectedFileSize" class="text-[11px] text-slate-500">0 KB</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="clearSelectedFile(event)" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus file">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1">
+                            <i data-lucide="info" class="w-3.5 h-3.5 text-sky-500 shrink-0"></i>
+                            <span>Nama file otomatis diatur menjadi: <code id="previewFormattedName" class="text-slate-600 font-mono bg-slate-100 px-1 rounded">[NPSN]_[NAMA_SEKOLAH]_BA_SIGNED.pdf</code></span>
+                        </p>
+                    </div>
+
+                    <!-- Uploader Info & Notes -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="uploaderName" class="block text-xs font-semibold text-slate-700 mb-1">Nama Pengunggah / Operator <span class="text-rose-500">*</span></label>
+                            <input type="text" id="uploaderName" placeholder="Nama Kepala Sekolah / Operator" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white">
+                        </div>
+                        <div>
+                            <label for="uploaderPhone" class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp (Opsional)</label>
+                            <input type="tel" id="uploaderPhone" placeholder="0812xxxxxxxx" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="uploaderNote" class="block text-xs font-semibold text-slate-700 mb-1">Catatan Singkat (Opsional)</label>
+                        <input type="text" id="uploaderNote" placeholder="Contoh: Sudah TTD Kepala Sekolah dan Stempel Basah" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white">
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div id="uploadProgressBox" class="hidden space-y-1.5">
+                        <div class="flex justify-between text-xs font-medium">
+                            <span id="uploadProgressLabel" class="text-sky-700">Mengonversi & mengirim dokumen ke Google Drive...</span>
+                            <span id="uploadProgressPercent" class="text-sky-800 font-bold">45%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                            <div id="uploadProgressBar" class="bg-sky-600 h-2 rounded-full transition-all duration-300" style="width: 45%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Feedback Alert Box (Replaces alert()) -->
+                    <div id="uploadAlertBox" class="hidden rounded-xl p-3.5 text-xs flex items-start gap-2.5"></div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeUploadModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                        Batal
+                    </button>
+                    <button type="button" id="btnSubmitUpload" onclick="submitUploadToDrive()" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-sm transition">
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        <span>Kirim ke Google Drive</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: KONFIGURASI & KODE GOOGLE APPS SCRIPT (BACKEND)
+    ====================================================================== -->
+    <div id="setupModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeSetupModal()"></div>
+
+            <div class="relative inline-block w-full max-w-3xl bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 border border-slate-200">
+                <!-- Header -->
+                <div class="bg-slate-900 px-6 py-4 flex items-center justify-between text-white">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center">
+                            <i data-lucide="server" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold">Integrasi Google Spreadsheet & Google Drive</h3>
+                            <p class="text-xs text-slate-400">Hubungkan portal ini dengan Apps Script Web App Anda</p>
+                        </div>
+                    </div>
+                    <button onclick="closeSetupModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Tabs -->
+                <div class="border-b border-slate-200 bg-slate-50 px-6 flex gap-4">
+                    <button id="tabConfigBtn" onclick="switchSetupTab('config')" class="py-3 text-xs font-bold border-b-2 border-sky-600 text-sky-700 transition">
+                        1. URL Web App & Koneksi
+                    </button>
+                    <button id="tabGuideBtn" onclick="switchSetupTab('guide')" class="py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+                        2. Kode Apps Script (.gs) Siap Salin
+                    </button>
+                </div>
+
+                <!-- Tab 1: Config URL -->
+                <div id="tabConfigContent" class="p-6 space-y-5">
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 text-xs text-sky-900 space-y-1.5">
+                        <p class="font-bold flex items-center gap-1.5">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-sky-600"></i>
+                            <span>Mengapa menggunakan Google Apps Script Web App?</span>
+                        </p>
+                        <p class="leading-relaxed text-sky-800">
+                            Dengan men-deploy kode backend ke Google Sheets Anda, pihak sekolah di seluruh Kabupaten Cilacap dapat mencari data dan mengunggah file BA bertandatangan langsung ke folder Drive <code class="bg-white px-1.5 py-0.5 rounded border border-sky-200 font-mono">129QAtZSKuhND7nbfUbu-Wg647d-lJ36V</code> <strong>tanpa perlu login akun Google</strong> dan tanpa kendala hak akses folder.
+                        </p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="gasUrlInput" class="block text-xs font-bold text-slate-700">URL Google Apps Script Web App (<code class="font-mono text-sky-700">https://script.google.com/macros/s/.../exec</code>)</label>
+                        <input
+                            type="url"
+                            id="gasUrlInput"
+                            placeholder="Tempel URL Web App hasil Deploy di sini..."
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
+                        >
+                        <p class="text-[11px] text-slate-500">
+                            Tips: Anda juga dapat menanamkan URL ini secara permanen di dalam kode HTML pada variabel <code class="font-mono bg-slate-100 px-1 rounded">DEFAULT_GAS_WEB_APP_URL</code> sebelum membagikan link HTML/web ke sekolah-sekolah.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-slate-400 block text-[11px]">ID Spreadsheet Sumber:</span>
+                            <code class="font-mono text-slate-800 font-semibold break-all">1UVeF4zTTUXlQ-gSzGmZEU2614qCNLInLr5QgnOiZZbg</code>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-slate-400 block text-[11px]">ID Folder Google Drive Tujuan:</span>
+                            <code class="font-mono text-slate-800 font-semibold break-all">129QAtZSKuhND7nbfUbu-Wg647d-lJ36V</code>
+                        </div>
+                    </div>
+
+                    <div id="setupAlertBox" class="hidden rounded-xl p-3 text-xs"></div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="useDemoMode()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition">
+                            Gunakan Mode Demo (Data Sampel)
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="switchSetupTab('guide')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                                Lihat Kode Backend &rarr;
+                            </button>
+                            <button type="button" onclick="saveGasUrl()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition">
+                                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                                <span>Simpan & Sinkronkan</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Backend Code & 4-Step Guide -->
+                <div id="tabGuideContent" class="hidden p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+                    <!-- 4 Steps Guide -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <span class="inline-block px-2 py-0.5 rounded bg-sky-600 text-white font-bold text-[10px]">LANGKAH 1</span>
+                            <p class="font-bold text-slate-900">Buka Apps Script di Spreadsheet</p>
+                            <p class="text-slate-600">Buka Spreadsheet <strong>CILACAP BA</strong>, klik menu <strong>Ekstensi (Extensions) &rarr; Apps Script</strong>.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <span class="inline-block px-2 py-0.5 rounded bg-sky-600 text-white font-bold text-[10px]">LANGKAH 2</span>
+                            <p class="font-bold text-slate-900">Tempel Kode & Simpan</p>
+                            <p class="text-slate-600">Hapus kode bawaan di <code class="font-mono">Code.gs</code>, tempel kode di bawah ini, lalu tekan ikon <strong>Simpan (Ctrl+S)</strong>.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <span class="inline-block px-2 py-0.5 rounded bg-sky-600 text-white font-bold text-[10px]">LANGKAH 3</span>
+                            <p class="font-bold text-slate-900">Terapkan sebagai Aplikasi Web</p>
+                            <p class="text-slate-600">Klik <strong>Terapkan (Deploy) &rarr; Deployment baru &rarr; Jenis: Aplikasi Web</strong>. Set <em>Jalankan sebagai: Saya</em> & <em>Yang memiliki akses: <strong>Siapa saja (Anyone)</strong></em>.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <span class="inline-block px-2 py-0.5 rounded bg-sky-600 text-white font-bold text-[10px]">LANGKAH 4</span>
+                            <p class="font-bold text-slate-900">Salin URL Web App</p>
+                            <p class="text-slate-600">Salin URL berakhiran <code class="font-mono">/exec</code> yang muncul, lalu tempel di tab <strong>1. URL Web App & Koneksi</strong>.</p>
+                        </div>
+                    </div>
+
+                    <!-- Code Block with 1-Click Copy -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="file-code" class="w-4 h-4 text-sky-600"></i>
+                                <span>Kode Backend Google Apps Script (Code.gs)</span>
+                            </span>
+                            <button type="button" onclick="copyGasCode()" id="btnCopyCode" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span id="copyCodeText">Salin Kode (.gs)</span>
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <textarea id="gasCodeTextarea" readonly rows="14" class="w-full p-4 rounded-xl bg-slate-950 text-emerald-300 font-mono text-[11px] leading-relaxed border border-slate-800 focus:outline-none select-all"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT APPLICATION LOGIC
+    ====================================================================== -->
+    <script>
+        /**
+         * =========================================================================
+         * KONFIGURASI UTAMA (Dapat disesuaikan sebelum hosting)
+         * =========================================================================
+         * Jika Anda sudah men-deploy Google Apps Script, tempel URL Web App-nya
+         * di dalam tanda kutip DEFAULT_GAS_WEB_APP_URL di bawah ini agar siapa pun
+         * yang membuka link web langsung terhubung secara otomatis tanpa setup manual.
+         */
+        const SPREADSHEET_ID = '1UVeF4zTTUXlQ-gSzGmZEU2614qCNLInLr5QgnOiZZbg';
+        const SHEET_NAME = 'Sheet1';
+        const DRIVE_FOLDER_ID = '129QAtZSKuhND7nbfUbu-Wg647d-lJ36V';
+        const DEFAULT_GAS_WEB_APP_URL = ''; // Contoh: 'https://script.google.com/macros/s/AKfycbx.../exec'
+
+        // Kode Backend Google Apps Script lengkap untuk disalin oleh admin
+        const BACKEND_GAS_SOURCE_CODE = `/**
+ * BACKEND PORTAL BERITA ACARA (BA) DIGITALISASI SEKOLAH - KAB. CILACAP
+ * Spreadsheet ID : ${SPREADSHEET_ID}
+ * Target Folder  : ${DRIVE_FOLDER_ID}
+ */
+
+const SPREADSHEET_ID = '${SPREADSHEET_ID}';
+const SHEET_NAME = '${SHEET_NAME}';
+const DRIVE_FOLDER_ID = '${DRIVE_FOLDER_ID}';
+
+/**
+ * Menangani request GET: Mengambil seluruh data sekolah dari Sheet1
+ * Otomatis membaca kolom BU (Link to merged Doc) dan fallback ke BT (Merged Doc URL)
+ */
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
+    const dataRange = sheet.getDataRange();
+    const values = dataRange.getValues();
+    const formulas = dataRange.getFormulas();
+    const richTexts = dataRange.getRichTextValues();
+
+    if (values.length < 2) {
+      return createJsonResponse({ status: 'success', data: [] });
+    }
+
+    const headers = values[0].map(h => String(h).trim().toUpperCase());
+
+    // Helper mencari index kolom berdasarkan beberapa kemungkinan nama header
+    const findCol = (keywords, fallbackIdx) => {
+      for (let kw of keywords) {
+        const idx = headers.findIndex(h => h.includes(kw));
+        if (idx !== -1) return idx;
+      }
+      return fallbackIdx;
+    };
+
+    const colNpsn      = findCol(['NPSN'], 1);
+    const colNama      = findCol(['NAMA SEKOLAH', 'SEKOLAH'], 2);
+    const colJenjang   = findCol(['JENJANG', 'BENTUK'], 3);
+    const colKecamatan = findCol(['KECAMATAN'], 4);
+    const colDesa      = findCol(['DESA', 'KELURAHAN'], 5);
+    const colIdpel     = findCol(['IDPEL', 'ID PELANGGAN'], 6);
+    const colDayaAwal  = findCol(['DAYA AWAL', 'DAYA LAMA'], 7);
+    const colDayaAkhir = findCol(['DAYA AKHIR', 'DAYA BARU'], 8);
+
+    // Kolom BT (index 71 = kolom ke-72) & Kolom BU (index 72 = kolom ke-73)
+    const colBT = findCol(['MERGED DOC URL'], 71);
+    const colBU = findCol(['LINK TO MERGED DOC'], 72);
+
+    // Kolom tracking upload di ujung kanan sheet (atau otomatis dibuat jika belum ada)
+    let colUploadStatus = headers.indexOf('STATUS_UPLOAD_BA');
+    let colUploadUrl    = headers.indexOf('LINK_UPLOAD_BA_TTD');
+    let colUploadTime   = headers.indexOf('WAKTU_UPLOAD_BA');
+
+    const records = [];
+
+    for (let i = 1; i < values.length; i++) {
+      const row = values[i];
+      const namaSekolah = String(row[colNama] || '').trim();
+      const npsn = String(row[colNpsn] || '').trim();
+      if (!namaSekolah && !npsn) continue;
+
+      // Ekstrak URL dari kolom BU (baik teks biasa, formula =HYPERLINK, maupun RichText link)
+      const urlBU = extractUrlFromCell(row[colBU], formulas[i][colBU], richTexts[i][colBU]);
+      // Fallback ke kolom BT jika BU kosong
+      const urlBT = extractUrlFromCell(row[colBT], formulas[i][colBT], richTexts[i][colBT]);
+      const finalDocUrl = urlBU || urlBT || '';
+
+      records.push({
+        rowIndex: i + 1,
+        npsn: npsn,
+        namaSekolah: namaSekolah,
+        jenjang: String(row[colJenjang] || '-').trim(),
+        kecamatan: String(row[colKecamatan] || 'LAINNYA').trim().toUpperCase(),
+        desa: String(row[colDesa] || '-').trim(),
+        idpel: String(row[colIdpel] || '-').trim(),
+        dayaAwal: String(row[colDayaAwal] || '-').trim(),
+        dayaAkhir: String(row[colDayaAkhir] || '-').trim(),
+        linkBU: urlBU,
+        linkBT: urlBT,
+        docUrl: finalDocUrl,
+        uploadedStatus: colUploadStatus !== -1 ? String(row[colUploadStatus] || '') : '',
+        uploadedFileUrl: colUploadUrl !== -1 ? String(row[colUploadUrl] || '') : '',
+        uploadedTime: colUploadTime !== -1 ? String(row[colUploadTime] || '') : ''
+      });
+    }
+
+    return createJsonResponse({
+      status: 'success',
+      total: records.length,
+      data: records
+    });
+
+  } catch (err) {
+    return createJsonResponse({ status: 'error', message: err.toString() });
+  }
+}
+
+/**
+ * Menangani request POST: Menerima file Base64 dari web, menyimpannya ke Folder Drive tujuan,
+ * dan memperbarui status upload pada baris sekolah di Spreadsheet.
+ */
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const {
+      rowIndex,
+      npsn,
+      namaSekolah,
+      kecamatan,
+      fileName,
+      mimeType,
+      base64Data,
+      uploaderName,
+      uploaderPhone,
+      uploaderNote
+    } = payload;
+
+    if (!base64Data || !fileName) {
+      throw new Error('Data file tidak lengkap.');
+    }
+
+    // Decode Base64 & simpan ke Folder Google Drive tujuan
+    const decodedBytes = Utilities.base64Decode(base64Data);
+    const blob = Utilities.newBlob(decodedBytes, mimeType || 'application/pdf', fileName);
+    const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
+    const savedFile = folder.createFile(blob);
+
+    // Set deskripsi file pada Google Drive untuk memudahkan audit admin
+    const timestampStr = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'dd/MM/yyyy HH:mm:ss');
+    savedFile.setDescription(
+      'NPSN: ' + npsn + '\\n' +
+      'Sekolah: ' + namaSekolah + '\\n' +
+      'Kecamatan: ' + kecamatan + '\\n' +
+      'Pengunggah: ' + (uploaderName || '-') + ' (' + (uploaderPhone || '-') + ')\\n' +
+      'Catatan: ' + (uploaderNote || '-') + '\\n' +
+      'Waktu Upload: ' + timestampStr
+    );
+
+    const savedFileUrl = savedFile.getUrl();
+
+    // Update status di Spreadsheet CILACAP BA
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
+    const lastCol = sheet.getLastColumn();
+    const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h).trim().toUpperCase());
+
+    const ensureColumn = (headerName) => {
+      let idx = headers.indexOf(headerName);
+      if (idx === -1) {
+        idx = headers.length;
+        sheet.getRange(1, idx + 1).setValue(headerName).setFontWeight('bold');
+        headers.push(headerName);
+      }
+      return idx + 1;
+    };
+
+    const colStatus   = ensureColumn('STATUS_UPLOAD_BA');
+    const colUrl      = ensureColumn('LINK_UPLOAD_BA_TTD');
+    const colUploader = ensureColumn('PENGUNGGAH_BA');
+    const colTime     = ensureColumn('WAKTU_UPLOAD_BA');
+
+    // Cari baris berdasarkan rowIndex atau NPSN
+    let targetRow = Number(rowIndex);
+    if (!targetRow || targetRow < 2) {
+      const npsnValues = sheet.getRange(2, 1, sheet.getLastRow() - 1, 5).getValues();
+      for (let i = 0; i < npsnValues.length; i++) {
+        if (npsnValues[i].map(String).includes(String(npsn))) {
+          targetRow = i + 2;
+          break;
+        }
+      }
+    }
+
+    if (targetRow && targetRow >= 2) {
+      sheet.getRange(targetRow, colStatus).setValue('SUDAH UPLOAD');
+      sheet.getRange(targetRow, colUrl).setValue(savedFileUrl);
+      sheet.getRange(targetRow, colUploader).setValue((uploaderName || '-') + (uploaderNote ? ' | ' + uploaderNote : ''));
+      sheet.getRange(targetRow, colTime).setValue(timestampStr);
+    }
+
+    return createJsonResponse({
+      status: 'success',
+      message: 'Dokumen BA berhasil diunggah ke Google Drive!',
+      fileName: savedFile.getName(),
+      fileUrl: savedFileUrl,
+      uploadedTime: timestampStr
+    });
+
+  } catch (err) {
+    return createJsonResponse({ status: 'error', message: err.toString() });
+  }
+}
+
+/**
+ * Helper: Mengambil URL dari sel biasa, formula =HYPERLINK("url", "label"), atau RichText
+ */
+function extractUrlFromCell(val, formula, richText) {
+  if (richText) {
+    const rtUrl = richText.getLinkUrl();
+    if (rtUrl) return rtUrl;
+  }
+  if (formula && String(formula).toUpperCase().indexOf('HYPERLINK') !== -1) {
+    const match = String(formula).match(/HYPERLINK\\s*\\(\\s*"([^"]+)"/i);
+    if (match && match[1]) return match[1];
+  }
+  const strVal = String(val || '').trim();
+  if (strVal.startsWith('http://') || strVal.startsWith('https://')) {
+    return strVal;
+  }
+  return '';
+}
+
+function createJsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+        /**
+         * =========================================================================
+         * DATA SAMPEL NYATA DARI SPREADSHEET 'CILACAP BA'
+         * Digunakan sebagai mode pratinjau/fallback instan sebelum Apps Script
+         * di-deploy, lengkap dengan struktur kolom BU/BT dan data sekolah asli.
+         * =========================================================================
+         */
+        const SAMPLE_SCHOOL_DATA = [
+            {
+                rowIndex: 2,
+                npsn: '69853192',
+                namaSekolah: 'KB TUNAS KARYA',
+                jenjang: 'PAUD',
+                kecamatan: 'ADIPALA',
+                desa: 'GOMBOLHARJO',
+                idpel: '524501128941',
+                dayaAwal: '900 VA',
+                dayaAkhir: '2200 VA',
+                linkBU: '',
+                linkBT: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                docUrl: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                uploadedStatus: '',
+                uploadedFileUrl: '',
+                uploadedTime: ''
+            },
+            {
+                rowIndex: 3,
+                npsn: '20300580',
+                namaSekolah: 'SD NEGERI GOMBOLHARJO 01 ADIPALA',
+                jenjang: 'SD',
+                kecamatan: 'ADIPALA',
+                desa: 'GOMBOLHARJO',
+                idpel: '524500482190',
+                dayaAwal: '1300 VA',
+                dayaAkhir: '3500 VA',
+                linkBU: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                linkBT: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                docUrl: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                uploadedStatus: '',
+                uploadedFileUrl: '',
+                uploadedTime: ''
+            },
+            {
+                rowIndex: 4,
+                npsn: '20300581',
+                namaSekolah: 'SD NEGERI GOMBOLHARJO 02 ADIPALA',
+                jenjang: 'SD',
+                kecamatan: 'ADIPALA',
+                desa: 'GOMBOLHARJO',
+                idpel: '524500482204',
+                dayaAwal: '1300 VA',
+                dayaAkhir: '3500 VA',
+                linkBU: '',
+                linkBT: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                docUrl: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                uploadedStatus: '',
+                uploadedFileUrl: '',
+                uploadedTime: ''
+            },
+            {
+                rowIndex: 5,
+                npsn: '69853204',
+                namaSekolah: 'TK DINUL ISLAM AL BAHRIYAH',
+                jenjang: 'PAUD',
+                kecamatan: 'ADIPALA',
+                desa: 'BUNTON',
+                idpel: '524501190432',
+                dayaAwal: '900 VA',
+                dayaAkhir: '2200 VA',
+                linkBU: '',
+                linkBT: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                docUrl: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                uploadedStatus: '',
+                uploadedFileUrl: '',
+                uploadedTime: ''
+            },
+            {
+                rowIndex: 6,
+                npsn: '69853218',
+                namaSekolah: 'PAUD AL FALAH',
+                jenjang: 'PAUD',
+                kecamatan: 'CILACAP SELATAN',
+                desa: 'TEGALKAMULYAN',
+                idpel: '524501340819',
+                dayaAwal: '900 VA',
+                dayaAkhir: '2200 VA',
+                linkBU: '',
+                linkBT: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                docUrl: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                uploadedStatus: '',
+                uploadedFileUrl: '',
+                uploadedTime: ''
+            },
+            {
+                rowIndex: 7,
+                npsn: '69853225',
+                namaSekolah: 'PAUD RAUDLATUL JANNAH',
+                jenjang: 'PAUD',
+                kecamatan: 'CILACAP SELATAN',
+                desa: 'SIDAKAYA',
+                idpel: '524501342910',
+                dayaAwal: '900 VA',
+                dayaAkhir: '2200 VA',
+                linkBU: '',
+                linkBT: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                docUrl: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                uploadedStatus: '',
+                uploadedFileUrl: '',
+                uploadedTime: ''
+            },
+            {
+                rowIndex: 8,
+                npsn: '20300741',
+                namaSekolah: 'SD NEGERI CILACAP 03 CILACAP SELATAN',
+                jenjang: 'SD',
+                kecamatan: 'CILACAP SELATAN',
+                desa: 'CILACAP',
+                idpel: '524500119842',
+                dayaAwal: '2200 VA',
+                dayaAkhir: '5500 VA',
+                linkBU: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                linkBT: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                docUrl: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                uploadedStatus: '',
+                uploadedFileUrl: '',
+                uploadedTime: ''
+            },
+            {
+                rowIndex: 9,
+                npsn: '20338642',
+                namaSekolah: 'SD AISYIYAH PLUS 01',
+                jenjang: 'SD',
+                kecamatan: 'CILACAP SELATAN',
+                desa: 'SIDAKAYA',
+                idpel: '524500874123',
+                dayaAwal: '3500 VA',
+                dayaAkhir: '7700 VA',
+                linkBU: '',
+                linkBT: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                docUrl: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                uploadedStatus: '',
+                uploadedFileUrl: '',
+                uploadedTime: ''
+            },
+            {
+                rowIndex: 10,
+                npsn: '20300748',
+                namaSekolah: 'SD NEGERI CILACAP 10 CILACAP SELATAN',
+                jenjang: 'SD',
+                kecamatan: 'CILACAP SELATAN',
+                desa: 'TAMBAKREJA',
+                idpel: '524500124509',
+                dayaAwal: '1300 VA',
+                dayaAkhir: '3500 VA',
+                linkBU: '',
+                linkBT: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                docUrl: 'https://drive.google.com/drive/folders/129QAtZSKuhND7nbfUbu-Wg647d-lJ36V?usp=sharing',
+                uploadedStatus: '',
+                uploadedFileUrl: '',
+                uploadedTime: ''
+            }
+        ];
+
+        // =========================================================================
+        // STATE APLIKASI
+        // =========================================================================
+        let allSchools = [];
+        let filteredSchools = [];
+        let viewMode = 'grouped'; // 'grouped' atau 'table'
+        let gasWebAppUrl = localStorage.getItem('cilacap_ba_gas_url') || DEFAULT_GAS_WEB_APP_URL;
+        let currentUploadSchool = null;
+        let selectedFileObject = null;
+
+        // =========================================================================
+        // INISIALISASI SAAT HALAMAN DIMUAT
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            document.getElementById('gasCodeTextarea').value = BACKEND_GAS_SOURCE_CODE;
+            document.getElementById('gasUrlInput').value = gasWebAppUrl;
+
+            setupEventListeners();
+            loadInitialData();
+        });
+
+        function setupEventListeners() {
+            // Pencarian real-time
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', () => {
+                const clearBtn = document.getElementById('clearSearchBtn');
+                if (searchInput.value.trim().length > 0) {
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    clearBtn.classList.add('hidden');
+                }
+                applyFilters();
+            });
+
+            // Filter dropdowns
+            document.getElementById('filterKecamatan').addEventListener('change', applyFilters);
+            document.getElementById('filterJenjang').addEventListener('change', applyFilters);
+            document.getElementById('filterStatus').addEventListener('change', applyFilters);
+
+            // Drag & drop visual feedback pada modal upload
+            const dropZone = document.getElementById('dropZone');
+            ['dragenter', 'dragover'].forEach(evtName => {
+                dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.add('drag-active');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evtName => {
+                dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.remove('drag-active');
+                });
+            });
+            dropZone.addEventListener('drop', (e) => {
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    const fileInput = document.getElementById('fileInput');
+                    fileInput.files = e.dataTransfer.files;
+                    handleFileSelect({ target: fileInput });
+                }
+            });
+        }
+
+        // =========================================================================
+        // PENGAMBILAN DATA (LIVE GOOGLE APPS SCRIPT ATAU MODE SAMPEL)
+        // =========================================================================
+        async function loadInitialData() {
+            updateConnectionBanner();
+
+            if (gasWebAppUrl && gasWebAppUrl.startsWith('https://')) {
+                await fetchLiveFromSpreadsheet();
+            } else {
+                // Muat data sampel + riwayat upload lokal (jika ada di sesi demo)
+                const localDemoUploads = JSON.parse(localStorage.getItem('cilacap_ba_demo_uploads') || '{}');
+                allSchools = SAMPLE_SCHOOL_DATA.map(item => {
+                    if (localDemoUploads[item.npsn]) {
+                        return { ...item, ...localDemoUploads[item.npsn] };
+                    }
+                    return { ...item };
+                });
+                populateFilterDropdowns();
+                updateSummaryStats();
+                applyFilters();
+            }
+        }
+
+        async function fetchLiveFromSpreadsheet() {
+            const loadingEl = document.getElementById('loadingState');
+            const resultsEl = document.getElementById('resultsContainer');
+            const emptyEl = document.getElementById('emptyState');
+
+            loadingEl.classList.remove('hidden');
+            resultsEl.classList.add('hidden');
+            emptyEl.classList.add('hidden');
+
+            try {
+                const response = await fetch(gasWebAppUrl);
+                if (!response.ok) throw new Error('HTTP error! status: ' + response.status);
+                const result = await response.json();
+
+                if (result.status === 'success' && Array.isArray(result.data)) {
+                    // Normalisasi link kolom BU dengan fallback kolom BT
+                    allSchools = result.data.map(row => {
+                        const resolvedUrl = (row.linkBU && row.linkBU.trim() !== '')
+                            ? row.linkBU.trim()
+                            : (row.linkBT && row.linkBT.trim() !== '')
+                                ? row.linkBT.trim()
+                                : (row.docUrl || '');
+                        return {
+                            ...row,
+                            docUrl: resolvedUrl
+                        };
+                    });
+
+                    populateFilterDropdowns();
+                    updateSummaryStats();
+                    applyFilters();
+                } else {
+                    throw new Error(result.message || 'Format respons Apps Script tidak valid.');
+                }
+            } catch (error) {
+                console.error('Gagal memuat data live:', error);
+                // Fallback ke data sampel jika URL bermasalah, sambil memberi tahu user
+                allSchools = [...SAMPLE_SCHOOL_DATA];
+                populateFilterDropdowns();
+                updateSummaryStats();
+                applyFilters();
+
+                const statusText = document.getElementById('statusText');
+                statusText.innerHTML = `<strong>Gagal terhubung ke Apps Script (${error.message}).</strong> Menampilkan data sampel sementara. Periksa pengaturan URL Web App.`;
+            } finally {
+                loadingEl.classList.add('hidden');
+                resultsEl.classList.remove('hidden');
+            }
+        }
+
+        async function refreshData() {
+            const icon = document.getElementById('refreshIcon');
+            icon.classList.add('animate-spin');
+            await loadInitialData();
+            setTimeout(() => icon.classList.remove('animate-spin'), 500);
+        }
+
+        function updateConnectionBanner() {
+            const banner = document.getElementById('connectionBanner');
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+
+            if (gasWebAppUrl && gasWebAppUrl.startsWith('https://')) {
+                banner.className = 'bg-emerald-50 border-b border-emerald-200 px-4 py-2.5 text-xs sm:text-sm transition-colors duration-300';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+                text.className = 'text-emerald-900';
+                text.innerHTML = `<strong>Terhubung Live ke Google Spreadsheet & Drive:</strong> Sinkronisasi aktif dengan <em>CILACAP BA (Sheet1)</em> & Folder Drive Pusat.`;
+            } else {
+                banner.className = 'bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs sm:text-sm transition-colors duration-300';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0';
+                text.className = 'text-amber-900';
+                text.innerHTML = `<strong>Mode Pratinjau (Data Sampel Spreadsheet):</strong> Menampilkan data sampel nyata dari <em>CILACAP BA</em>. Hubungkan URL Google Apps Script untuk sinkronisasi 100% baris & upload langsung ke Google Drive.`;
+            }
+        }
+
+        // =========================================================================
+        // STATISTIK & POPULASI FILTER DINAMIS
+        // =========================================================================
+        function updateSummaryStats() {
+            const totalSekolah = allSchools.length;
+            const kecSet = new Set(allSchools.map(s => s.kecamatan).filter(Boolean));
+            const jenjangSet = new Set(allSchools.map(s => s.jenjang).filter(Boolean));
+            const uploadedCount = allSchools.filter(s => s.uploadedStatus === 'SUDAH UPLOAD' || s.uploadedFileUrl).length;
+
+            document.getElementById('statTotalSekolah').textContent = totalSekolah.toLocaleString('id-ID');
+            document.getElementById('statTotalKecamatan').textContent = kecSet.size.toLocaleString('id-ID');
+            document.getElementById('statTotalJenjang').textContent = jenjangSet.size.toLocaleString('id-ID');
+            document.getElementById('statTotalUploaded').textContent = uploadedCount.toLocaleString('id-ID');
+        }
+
+        function populateFilterDropdowns() {
+            const kecSelect = document.getElementById('filterKecamatan');
+            const jenjangSelect = document.getElementById('filterJenjang');
+
+            const prevKec = kecSelect.value;
+            const prevJenjang = jenjangSelect.value;
+
+            const kecamatanList = Array.from(new Set(allSchools.map(s => s.kecamatan).filter(Boolean))).sort();
+            const jenjangList = Array.from(new Set(allSchools.map(s => s.jenjang).filter(Boolean))).sort();
+
+            kecSelect.innerHTML = '<option value="ALL">Semua Kecamatan (' + kecamatanList.length + ')</option>';
+            kecamatanList.forEach(kec => {
+                const count = allSchools.filter(s => s.kecamatan === kec).length;
+                const opt = document.createElement('option');
+                opt.value = kec;
+                opt.textContent = `Kec. ${kec} (${count})`;
+                kecSelect.appendChild(opt);
+            });
+
+            jenjangSelect.innerHTML = '<option value="ALL">Semua Jenjang (' + jenjangList.length + ')</option>';
+            jenjangList.forEach(j => {
+                const count = allSchools.filter(s => s.jenjang === j).length;
+                const opt = document.createElement('option');
+                opt.value = j;
+                opt.textContent = `${j} (${count})`;
+                jenjangSelect.appendChild(opt);
+            });
+
+            if (kecamatanList.includes(prevKec)) kecSelect.value = prevKec;
+            if (jenjangList.includes(prevJenjang)) jenjangSelect.value = prevJenjang;
+        }
+
+        // =========================================================================
+        // LOGIKA PENCARIAN, FILTERING, DAN RENDER TAMPILAN
+        // =========================================================================
+        function applyFilters() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const selectedKec = document.getElementById('filterKecamatan').value;
+            const selectedJenjang = document.getElementById('filterJenjang').value;
+            const selectedStatus = document.getElementById('filterStatus').value;
+
+            const isFilterActive = query !== '' || selectedKec !== 'ALL' || selectedJenjang !== 'ALL' || selectedStatus !== 'ALL';
+            document.getElementById('filterBadge').classList.toggle('hidden', !isFilterActive);
+
+            filteredSchools = allSchools.filter(school => {
+                const matchQuery = !query ||
+                    (school.namaSekolah && school.namaSekolah.toLowerCase().includes(query)) ||
+                    (school.npsn && school.npsn.toLowerCase().includes(query)) ||
+                    (school.idpel && school.idpel.toLowerCase().includes(query)) ||
+                    (school.desa && school.desa.toLowerCase().includes(query));
+
+                const matchKec = selectedKec === 'ALL' || school.kecamatan === selectedKec;
+                const matchJenjang = selectedJenjang === 'ALL' || school.jenjang === selectedJenjang;
+
+                const isUploaded = school.uploadedStatus === 'SUDAH UPLOAD' || Boolean(school.uploadedFileUrl);
+                const hasDocLink = Boolean(school.docUrl);
+
+                let matchStatus = true;
+                if (selectedStatus === 'READY') matchStatus = hasDocLink;
+                if (selectedStatus === 'UPLOADED') matchStatus = isUploaded;
+                if (selectedStatus === 'PENDING_UPLOAD') matchStatus = !isUploaded;
+
+                return matchQuery && matchKec && matchJenjang && matchStatus;
+            });
+
+            document.getElementById('showingCount').textContent = filteredSchools.length;
+            document.getElementById('totalCount').textContent = allSchools.length;
+
+            renderResults();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            applyFilters();
+            input.focus();
+        }
+
+        function resetAllFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            document.getElementById('filterKecamatan').value = 'ALL';
+            document.getElementById('filterJenjang').value = 'ALL';
+            document.getElementById('filterStatus').value = 'ALL';
+            applyFilters();
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            const groupedBtn = document.getElementById('viewGroupedBtn');
+            const tableBtn = document.getElementById('viewTableBtn');
+
+            if (mode === 'grouped') {
+                groupedBtn.className = 'flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-sky-700 shadow-sm transition';
+                tableBtn.className = 'flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+            } else {
+                tableBtn.className = 'flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-sky-700 shadow-sm transition';
+                groupedBtn.className = 'flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+            }
+            renderResults();
+        }
+
+        function renderResults() {
+            const container = document.getElementById('resultsContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filteredSchools.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            if (viewMode === 'grouped') {
+                renderGroupedView(container);
+            } else {
+                renderTableView(container);
+            }
+
+            lucide.createIcons();
+        }
+
+        /**
+         * Tampilan 1: Dikelompokkan Rapi Per Kecamatan (Cards Grid)
+         */
+        function renderGroupedView(container) {
+            // Kelompokkan data berdasarkan Kecamatan
+            const groups = {};
+            filteredSchools.forEach(school => {
+                const kec = school.kecamatan || 'LAINNYA';
+                if (!groups[kec]) groups[kec] = [];
+                groups[kec].push(school);
+            });
+
+            const sortedKecamatan = Object.keys(groups).sort();
+
+            container.innerHTML = sortedKecamatan.map(kec => {
+                const schoolsInKec = groups[kec];
+                const uploadedInKec = schoolsInKec.filter(s => s.uploadedStatus === 'SUDAH UPLOAD' || s.uploadedFileUrl).length;
+
+                const cardsHtml = schoolsInKec.map(school => buildSchoolCardHtml(school)).join('');
+
+                return `
+                    <div class="space-y-3.5">
+                        <!-- Kecamatan Group Header -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-200/70 border border-slate-300/70 px-4 py-2.5 rounded-xl">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-sky-700 text-white flex items-center justify-center shadow-sm">
+                                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">KECAMATAN ${escapeHtml(kec)}</h2>
+                                    <p class="text-[11px] text-slate-600">${schoolsInKec.length} Sekolah Terdaftar • ${uploadedInKec} Sudah Upload BA TTD</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-200 text-xs font-bold">
+                                ${schoolsInKec.length} Unit
+                            </span>
+                        </div>
+
+                        <!-- Cards Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${cardsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function buildSchoolCardHtml(school) {
+            const isUploaded = school.uploadedStatus === 'SUDAH UPLOAD' || Boolean(school.uploadedFileUrl);
+            const hasDoc = Boolean(school.docUrl);
+
+            // Warna badge jenjang
+            let jenjangBadgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
+            if (school.jenjang === 'SD') jenjangBadgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+            else if (school.jenjang === 'SMP') jenjangBadgeClass = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+            else if (school.jenjang === 'PAUD' || school.jenjang === 'TK' || school.jenjang === 'KB') jenjangBadgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+            else if (school.jenjang === 'SMA' || school.jenjang === 'SMK') jenjangBadgeClass = 'bg-sky-50 text-sky-700 border-sky-200';
+
+            // Status dokumen badge
+            const statusBadge = isUploaded
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">
+                        <i data-lucide="check-circle-2" class="w-3 h-3"></i>
+                        <span>BA TTD Terunggah</span>
+                   </span>`
+                : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">
+                        <i data-lucide="clock" class="w-3 h-3"></i>
+                        <span>Menunggu Upload TTD</span>
+                   </span>`;
+
+            // Sumber kolom link (BU atau BT)
+            const linkSourceBadge = school.linkBU
+                ? `<span class="text-[10px] font-mono text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100" title="Link dari Kolom BU">Kolom BU</span>`
+                : (school.linkBT
+                    ? `<span class="text-[10px] font-mono text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100" title="Link fallback dari Kolom BT">Kolom BT</span>`
+                    : `<span class="text-[10px] font-mono text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded">Belum Ada Link</span>`);
+
+            return `
+                <article class="bg-white rounded-2xl border ${isUploaded ? 'border-emerald-200' : 'border-slate-200'} shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden">
+                    <div class="p-4 sm:p-5 space-y-3.5">
+                        <!-- Top Badges -->
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-lg border text-[11px] font-bold uppercase ${jenjangBadgeClass}">
+                                ${escapeHtml(school.jenjang)}
+                            </span>
+                            ${statusBadge}
+                        </div>
+
+                        <!-- School Name & NPSN -->
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 leading-snug line-clamp-2" title="${escapeHtml(school.namaSekolah)}">
+                                ${escapeHtml(school.namaSekolah)}
+                            </h3>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-slate-500">
+                                <span class="font-mono font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded">NPSN: ${escapeHtml(school.npsn || '-')}</span>
+                                <span>Desa/Kel. ${escapeHtml(school.desa || '-')}</span>
+                            </div>
+                        </div>
+
+                        <!-- Electricity & IDPEL Info Box -->
+                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 grid grid-cols-2 gap-2 text-xs">
+                            <div>
+                                <span class="text-[11px] text-slate-400 block">IDPEL PLN</span>
+                                <span class="font-mono font-semibold text-slate-800">${escapeHtml(school.idpel || '-')}</span>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-slate-400 block">Perubahan Daya</span>
+                                <span class="font-semibold text-sky-800 flex items-center gap-1">
+                                    <span>${escapeHtml(school.dayaAwal || '-')}</span>
+                                    <i data-lucide="arrow-right" class="w-3 h-3 text-slate-400"></i>
+                                    <span class="text-emerald-700 font-bold">${escapeHtml(school.dayaAkhir || '-')}</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Uploaded File Confirmation Link (if uploaded) -->
+                        ${isUploaded && school.uploadedFileUrl ? `
+                            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                                <span class="text-emerald-800 font-medium truncate">File TTD tersimpan di Drive</span>
+                                <a href="${escapeHtml(school.uploadedFileUrl)}" target="_blank" rel="noopener noreferrer" class="shrink-0 text-emerald-700 hover:text-emerald-900 font-bold underline inline-flex items-center gap-1">
+                                    <span>Lihat File</span>
+                                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                                </a>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Card Action Footer -->
+                    <div class="px-4 py-3 bg-slate-50/90 border-t border-slate-100 space-y-2">
+                        <div class="flex items-center justify-between text-[11px] text-slate-400">
+                            <span>Sumber Dokumen BA:</span>
+                            ${linkSourceBadge}
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            ${hasDoc ? `
+                                <a href="${escapeHtml(school.docUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                    <span>Download BA</span>
+                                </a>
+                            ` : `
+                                <button disabled class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200 text-slate-400 text-xs font-semibold cursor-not-allowed">
+                                    <i data-lucide="file-x" class="w-3.5 h-3.5"></i>
+                                    <span>Link Kosong</span>
+                                </button>
+                            `}
+
+                            <button type="button" onclick="openUploadModal('${escapeHtml(school.npsn)}', ${school.rowIndex})" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl ${isUploaded ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300'} text-xs font-semibold shadow-sm transition">
+                                <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+                                <span>${isUploaded ? 'Upload Ulang' : 'Upload BA TTD'}</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        /**
+         * Tampilan 2: Tabel Ringkas Responsif
+         */
+        function renderTableView(container) {
+            const rowsHtml = filteredSchools.map((school, idx) => {
+                const isUploaded = school.uploadedStatus === 'SUDAH UPLOAD' || Boolean(school.uploadedFileUrl);
+                const hasDoc = Boolean(school.docUrl);
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition border-b border-slate-100 last:border-none">
+                        <td class="px-4 py-3 text-xs text-slate-500 font-medium">${idx + 1}</td>
+                        <td class="px-4 py-3">
+                            <div class="font-bold text-xs sm:text-sm text-slate-900">${escapeHtml(school.namaSekolah)}</div>
+                            <div class="text-[11px] text-slate-500 font-mono">NPSN: ${escapeHtml(school.npsn || '-')} • IDPEL: ${escapeHtml(school.idpel || '-')}</div>
+                        </td>
+                        <td class="px-4 py-3 text-xs">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(school.jenjang)}</span>
+                        </td>
+                        <td class="px-4 py-3 text-xs text-slate-700">
+                            <div class="font-semibold">${escapeHtml(school.kecamatan)}</div>
+                            <div class="text-[11px] text-slate-400">Desa ${escapeHtml(school.desa || '-')}</div>
+                        </td>
+                        <td class="px-4 py-3 text-xs font-medium text-slate-700 whitespace-nowrap">
+                            ${escapeHtml(school.dayaAwal)} &rarr; <span class="text-emerald-700 font-bold">${escapeHtml(school.dayaAkhir)}</span>
+                        </td>
+                        <td class="px-4 py-3 text-xs whitespace-nowrap">
+                            ${isUploaded
+                                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">Sudah Upload</span>`
+                                : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">Belum Upload</span>`
+                            }
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                ${hasDoc ? `
+                                    <a href="${escapeHtml(school.docUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition">
+                                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                        <span>Unduh BA</span>
+                                    </a>
+                                ` : `<span class="text-xs text-slate-400 px-2">No Link</span>`}
+                                <button type="button" onclick="openUploadModal('${escapeHtml(school.npsn)}', ${school.rowIndex})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                    <span>Upload</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                                    <th class="px-4 py-3">No</th>
+                                    <th class="px-4 py-3">Sekolah & NPSN</th>
+                                    <th class="px-4 py-3">Jenjang</th>
+                                    <th class="px-4 py-3">Kecamatan / Desa</th>
+                                    <th class="px-4 py-3">Daya Listrik</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3 text-right">Aksi Dokumen</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // MODAL UPLOAD DOKUMEN BA BERTANDATANGAN KE GOOGLE DRIVE
+        // =========================================================================
+        function openUploadModal(npsn, rowIndex) {
+            const school = allSchools.find(s => String(s.npsn) === String(npsn) && Number(s.rowIndex) === Number(rowIndex))
+                || allSchools.find(s => String(s.npsn) === String(npsn));
+
+            if (!school) return;
+            currentUploadSchool = school;
+            selectedFileObject = null;
+
+            // Isi info sekolah pada modal
+            document.getElementById('modalSchoolJenjang').textContent = school.jenjang || 'SEKOLAH';
+            document.getElementById('modalSchoolNpsn').textContent = `NPSN: ${school.npsn || '-'}`;
+            document.getElementById('modalSchoolName').textContent = school.namaSekolah;
+            document.getElementById('modalSchoolMeta').textContent = `Kec. ${school.kecamatan} • Desa ${school.desa || '-'} • IDPEL: ${school.idpel || '-'}`;
+
+            // Link download dokumen asli di dalam modal
+            const dlBox = document.getElementById('modalDownloadBox');
+            const dlLink = document.getElementById('modalDownloadLink');
+            if (school.docUrl) {
+                dlBox.classList.remove('hidden');
+                dlLink.href = school.docUrl;
+            } else {
+                dlBox.classList.add('hidden');
+            }
+
+            // Preview penamaan file otomatis
+            const cleanSchoolName = (school.namaSekolah || 'SEKOLAH').replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');
+            const cleanNpsn = (school.npsn || '00000000').replace(/[^a-zA-Z0-9]/g, '');
+            document.getElementById('previewFormattedName').textContent = `${cleanNpsn}_${cleanSchoolName}_BA_SIGNED.pdf`;
+
+            // Reset form & state modal
+            document.getElementById('fileInput').value = '';
+            document.getElementById('dropZoneDefault').classList.remove('hidden');
+            document.getElementById('dropZoneSelected').classList.add('hidden');
+            document.getElementById('uploaderName').value = '';
+            document.getElementById('uploaderPhone').value = '';
+            document.getElementById('uploaderNote').value = '';
+            document.getElementById('uploadProgressBox').classList.add('hidden');
+            document.getElementById('uploadAlertBox').classList.add('hidden');
+            document.getElementById('btnSubmitUpload').disabled = false;
+
+            document.getElementById('uploadModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.add('hidden');
+            currentUploadSchool = null;
+            selectedFileObject = null;
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const maxSizeBytes = 10 * 1024 * 1024; // 10 MB
+            const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+
+            if (!allowedTypes.includes(file.type)) {
+                showUploadAlert('error', 'Format file tidak didukung. Harap pilih file PDF, JPG, atau PNG.');
+                event.target.value = '';
+                return;
+            }
+
+            if (file.size > maxSizeBytes) {
+                showUploadAlert('error', 'Ukuran file melebihi batas maksimal 10 MB. Harap kompres file terlebih dahulu.');
+                event.target.value = '';
+                return;
+            }
+
+            selectedFileObject = file;
+            document.getElementById('uploadAlertBox').classList.add('hidden');
+            document.getElementById('dropZoneDefault').classList.add('hidden');
+            document.getElementById('dropZoneSelected').classList.remove('hidden');
+            document.getElementById('selectedFileName').textContent = file.name;
+            document.getElementById('selectedFileSize').textContent = formatFileSize(file.size);
+
+            // Update ekstensi pada preview nama file terstruktur
+            if (currentUploadSchool) {
+                const ext = file.name.split('.').pop().toLowerCase() || 'pdf';
+                const cleanSchoolName = (currentUploadSchool.namaSekolah || 'SEKOLAH').replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');
+                const cleanNpsn = (currentUploadSchool.npsn || '00000000').replace(/[^a-zA-Z0-9]/g, '');
+                document.getElementById('previewFormattedName').textContent = `${cleanNpsn}_${cleanSchoolName}_BA_SIGNED.${ext}`;
+            }
+        }
+
+        function clearSelectedFile(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            selectedFileObject = null;
+            document.getElementById('fileInput').value = '';
+            document.getElementById('dropZoneDefault').classList.remove('hidden');
+            document.getElementById('dropZoneSelected').classList.add('hidden');
+        }
+
+        async function submitUploadToDrive() {
+            if (!currentUploadSchool) return;
+
+            const uploaderName = document.getElementById('uploaderName').value.trim();
+            const uploaderPhone = document.getElementById('uploaderPhone').value.trim();
+            const uploaderNote = document.getElementById('uploaderNote').value.trim();
+
+            if (!selectedFileObject) {
+                showUploadAlert('error', 'Silakan pilih file Berita Acara (PDF/JPG/PNG) yang sudah ditandatangani terlebih dahulu.');
+                return;
+            }
+
+            if (!uploaderName) {
+                showUploadAlert('error', 'Harap isi Nama Pengunggah / Operator sekolah.');
+                document.getElementById('uploaderName').focus();
+                return;
+            }
+
+            const btnSubmit = document.getElementById('btnSubmitUpload');
+            const progressBox = document.getElementById('uploadProgressBox');
+            const progressBar = document.getElementById('uploadProgressBar');
+            const progressPercent = document.getElementById('uploadProgressPercent');
+            const progressLabel = document.getElementById('uploadProgressLabel');
+
+            btnSubmit.disabled = true;
+            document.getElementById('uploadAlertBox').classList.add('hidden');
+            progressBox.classList.remove('hidden');
+            progressBar.style.width = '25%';
+            progressPercent.textContent = '25%';
+            progressLabel.textContent = 'Membaca & mengonversi dokumen ke Base64...';
+
+            try {
+                const base64Data = await readFileAsBase64(selectedFileObject);
+
+                const ext = selectedFileObject.name.split('.').pop().toLowerCase() || 'pdf';
+                const cleanSchoolName = (currentUploadSchool.namaSekolah || 'SEKOLAH').replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');
+                const cleanNpsn = (currentUploadSchool.npsn || '00000000').replace(/[^a-zA-Z0-9]/g, '');
+                const formattedFileName = `${cleanNpsn}_${cleanSchoolName}_BA_SIGNED.${ext}`;
+
+                progressBar.style.width = '60%';
+                progressPercent.textContent = '60%';
+                progressLabel.textContent = 'Mengirim file ke Folder Google Drive Pusat...';
+
+                // Jika terhubung dengan Google Apps Script Web App URL
+                if (gasWebAppUrl && gasWebAppUrl.startsWith('https://')) {
+                    const payload = {
+                        rowIndex: currentUploadSchool.rowIndex,
+                        npsn: currentUploadSchool.npsn,
+                        namaSekolah: currentUploadSchool.namaSekolah,
+                        kecamatan: currentUploadSchool.kecamatan,
+                        fileName: formattedFileName,
+                        mimeType: selectedFileObject.type,
+                        base64Data: base64Data,
+                        uploaderName: uploaderName,
+                        uploaderPhone: uploaderPhone,
+                        uploaderNote: uploaderNote
+                    };
+
+                    // Gunakan text/plain agar terhindar dari CORS preflight OPTIONS pada Google Apps Script
+                    const response = await fetch(gasWebAppUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'text/plain;charset=utf-8'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const result = await response.json();
+                    if (result.status !== 'success') {
+                        throw new Error(result.message || 'Terjadi kesalahan saat menyimpan ke Drive.');
+                    }
+
+                    progressBar.style.width = '100%';
+                    progressPercent.textContent = '100%';
+                    progressLabel.textContent = 'Selesai!';
+
+                    // Update state lokal
+                    currentUploadSchool.uploadedStatus = 'SUDAH UPLOAD';
+                    currentUploadSchool.uploadedFileUrl = result.fileUrl;
+                    currentUploadSchool.uploadedTime = result.uploadedTime;
+
+                    updateSummaryStats();
+                    applyFilters();
+
+                    showUploadAlert('success', `
+                        <strong>Berhasil diunggah ke Google Drive!</strong><br>
+                        Nama file: <code class="font-mono bg-emerald-100 px-1 rounded">${escapeHtml(result.fileName || formattedFileName)}</code><br>
+                        <a href="${escapeHtml(result.fileUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-bold mt-1 inline-block">Buka File di Google Drive &rarr;</a>
+                    `);
+                } else {
+                    // Simulasi Mode Demo jika Google Apps Script belum dipasang
+                    await new Promise(resolve => setTimeout(resolve, 900));
+                    progressBar.style.width = '100%';
+                    progressPercent.textContent = '100%';
+                    progressLabel.textContent = 'Simulasi selesai!';
+
+                    const demoFolderUrl = `https://drive.google.com/drive/folders/${DRIVE_FOLDER_ID}?usp=sharing`;
+                    currentUploadSchool.uploadedStatus = 'SUDAH UPLOAD';
+                    currentUploadSchool.uploadedFileUrl = demoFolderUrl;
+                    currentUploadSchool.uploadedTime = new Date().toLocaleString('id-ID');
+
+                    // Simpan status demo ke localStorage agar bertahan saat refresh
+                    const localDemoUploads = JSON.parse(localStorage.getItem('cilacap_ba_demo_uploads') || '{}');
+                    localDemoUploads[currentUploadSchool.npsn] = {
+                        uploadedStatus: 'SUDAH UPLOAD',
+                        uploadedFileUrl: demoFolderUrl,
+                        uploadedTime: currentUploadSchool.uploadedTime
+                    };
+                    localStorage.setItem('cilacap_ba_demo_uploads', JSON.stringify(localDemoUploads));
+
+                    updateSummaryStats();
+                    applyFilters();
+
+                    showUploadAlert('success', `
+                        <strong>Simulasi Upload Berhasil (Mode Pratinjau)!</strong><br>
+                        File siap disimpan dengan nama: <code class="font-mono bg-emerald-100 px-1 rounded">${escapeHtml(formattedFileName)}</code>.<br>
+                        <span class="text-emerald-700">Catatan: Pasang URL Google Apps Script pada tombol <strong>Konfigurasi Apps Script</strong> di atas agar file fisik otomatis masuk ke folder Drive pusat.</span>
+                    `);
+                }
+            } catch (err) {
+                console.error('Upload error:', err);
+                progressBox.classList.add('hidden');
+                btnSubmit.disabled = false;
+                showUploadAlert('error', `Gagal mengunggah dokumen: ${escapeHtml(err.message)}`);
+            }
+        }
+
+        function showUploadAlert(type, htmlMessage) {
+            const box = document.getElementById('uploadAlertBox');
+            box.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+
+            if (type === 'error') {
+                box.classList.add('bg-rose-50', 'border', 'border-rose-200', 'text-rose-800');
+                box.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i><div>${htmlMessage}</div>`;
+            } else {
+                box.classList.add('bg-emerald-50', 'border', 'border-emerald-200', 'text-emerald-800');
+                box.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><div>${htmlMessage}</div>`;
+            }
+            lucide.createIcons();
+        }
+
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const result = reader.result;
+                    // Hapus prefix "data:application/pdf;base64,"
+                    const base64String = result.split(',')[1];
+                    resolve(base64String);
+                };
+                reader.onerror = (error) => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // =========================================================================
+        // MODAL KONFIGURASI & BACKEND GOOGLE APPS SCRIPT
+        // =========================================================================
+        function openSetupModal(initialTab = 'config') {
+            document.getElementById('gasUrlInput').value = gasWebAppUrl;
+            document.getElementById('setupAlertBox').classList.add('hidden');
+            switchSetupTab(initialTab);
+            document.getElementById('setupModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeSetupModal() {
+            document.getElementById('setupModal').classList.add('hidden');
+        }
+
+        function switchSetupTab(tabName) {
+            const tabConfigBtn = document.getElementById('tabConfigBtn');
+            const tabGuideBtn = document.getElementById('tabGuideBtn');
+            const tabConfigContent = document.getElementById('tabConfigContent');
+            const tabGuideContent = document.getElementById('tabGuideContent');
+
+            if (tabName === 'config') {
+                tabConfigBtn.className = 'py-3 text-xs font-bold border-b-2 border-sky-600 text-sky-700 transition';
+                tabGuideBtn.className = 'py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+                tabConfigContent.classList.remove('hidden');
+                tabGuideContent.classList.add('hidden');
+            } else {
+                tabGuideBtn.className = 'py-3 text-xs font-bold border-b-2 border-sky-600 text-sky-700 transition';
+                tabConfigBtn.className = 'py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+                tabGuideContent.classList.remove('hidden');
+                tabConfigContent.classList.add('hidden');
+            }
+        }
+
+        function saveGasUrl() {
+            const urlVal = document.getElementById('gasUrlInput').value.trim();
+            const alertBox = document.getElementById('setupAlertBox');
+
+            if (!urlVal.startsWith('https://script.google.com/')) {
+                alertBox.className = 'rounded-xl p-3 text-xs bg-rose-50 border border-rose-200 text-rose-800';
+                alertBox.textContent = 'URL tidak valid. Pastikan URL diawali dengan https://script.google.com/macros/s/.../exec';
+                alertBox.classList.remove('hidden');
+                return;
+            }
+
+            gasWebAppUrl = urlVal;
+            localStorage.setItem('cilacap_ba_gas_url', gasWebAppUrl);
+            closeSetupModal();
+            loadInitialData();
+        }
+
+        function useDemoMode() {
+            gasWebAppUrl = '';
+            localStorage.removeItem('cilacap_ba_gas_url');
+            document.getElementById('gasUrlInput').value = '';
+            closeSetupModal();
+            loadInitialData();
+        }
+
+        function copyGasCode() {
+            const textarea = document.getElementById('gasCodeTextarea');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                const copyText = document.getElementById('copyCodeText');
+                const btn = document.getElementById('btnCopyCode');
+                copyText.textContent = 'Tersalin!';
+                btn.classList.replace('bg-slate-900', 'bg-emerald-600');
+                setTimeout(() => {
+                    copyText.textContent = 'Salin Kode (.gs)';
+                    btn.classList.replace('bg-emerald-600', 'bg-slate-900');
+                }, 2000);
+            } catch (err) {
+                console.error('Gagal menyalin kode:', err);
+            }
+        }
+
+        // =========================================================================
+        // UTILITY HELPERS
+        // =========================================================================
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
