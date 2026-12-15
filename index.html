@@ -420,11 +420,11 @@
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; font-size:12px;">
                             <div>
                                 <label>Posisi Horizontal (X %)</label>
-                                <input id="sigPosX" type="number" value="24" min="5" max="85" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+                                <input id="sigPosX" type="number" value="22" min="5" max="85" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
                             </div>
                             <div>
                                 <label>Posisi Vertikal dari Bawah (Y %)</label>
-                                <input id="sigPosY" type="number" value="17" min="5" max="85" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+                                <input id="sigPosY" type="number" value="13" min="5" max="85" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
                             </div>
                         </div>
                     </div>
@@ -1608,8 +1608,8 @@ function createJsonResponse(obj) {
             document.getElementById('editAlasanKesediaan').value = schoolItem.alasanKesediaan || '';
             document.getElementById('editNamaPenandatangan').value = schoolItem.namaPenandatangan || schoolItem.kepsek || '';
             document.getElementById('editJabatanPenandatangan').value = schoolItem.jabatanPenandatangan || 'Kepala Sekolah';
-            document.getElementById('sigPosX').value = schoolItem.sigPosX || '24';
-            document.getElementById('sigPosY').value = schoolItem.sigPosY || '17';
+            document.getElementById('sigPosX').value = schoolItem.sigPosX || '22';
+            document.getElementById('sigPosY').value = schoolItem.sigPosY || '13';
             toggleAlasanField();
 
             document.getElementById('modalSignBA').style.display = 'block';
@@ -1754,8 +1754,8 @@ function createJsonResponse(obj) {
                     });
                 }
 
-                const posXPercent = Number(document.getElementById('sigPosX').value || 24) / 100;
-                const posYPercent = Number(document.getElementById('sigPosY').value || 17) / 100;
+                const posXPercent = Number(document.getElementById('sigPosX').value || 22) / 100;
+                const posYPercent = Number(document.getElementById('sigPosY').value || 13) / 100;
                 const xCoord = width * posXPercent;
                 const yCoord = height * posYPercent;
 
