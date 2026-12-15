@@ -12,6 +12,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Library PDF.js (Pratinjau), PDF-Lib (Edit & Tempel TTD ke PDF), dan SignaturePad (Canvas TTD) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -94,7 +98,7 @@
                         Portal Berita Acara (BA) Digitalisasi Sekolah - UP3 Cilacap
                     </h1>
                     <p class="text-sky-100/90 text-sm sm:text-base leading-relaxed">
-                        Cari nama sekolah atau NPSN Anda, pratinjau atau unduh dokumen Berita Acara (BA) resmi, bubuhkan tanda tangan & stempel sekolah, lalu unggah kembali ke sistem.
+                        Cari nama sekolah atau NPSN Anda, pratinjau, edit atau tanda tangani langsung dokumen Berita Acara (BA), lalu unggah kembali ke sistem.
                     </p>
                 </div>
 
@@ -172,15 +176,15 @@
                 <div class="flex items-start gap-3">
                     <span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
                     <div>
-                        <h3 class="text-sm font-bold text-slate-900">Pratinjau, Download & Tandatangani BA</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Klik <strong>Pratinjau</strong> atau <strong>Download BA</strong>, cetak/bubuhkan TTD Kepala Sekolah & Stempel.</p>
+                        <h3 class="text-sm font-bold text-slate-900">Pratinjau, Edit & Tandatangani BA</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Gunakan <strong>Pratinjau</strong>, <strong>Edit & TTD</strong> langsung di layar, atau <strong>Buka / Unduh</strong> file BA.</p>
                     </div>
                 </div>
                 <div class="flex items-start gap-3">
                     <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
                     <div>
                         <h3 class="text-sm font-bold text-slate-900">Upload Kembali ke Drive</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Klik tombol <strong>Upload BA TTD</strong> pada kartu sekolah untuk menyimpan ke folder pusat.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Simpan langsung dari editor TTD atau klik <strong>Upload BA TTD</strong> untuk mengunggah file manual.</p>
                     </div>
                 </div>
             </div>
@@ -322,6 +326,10 @@
                         <p id="previewModalSubtitle" class="text-xs text-slate-300 truncate">-</p>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" id="previewEditSignBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                            <span>Edit & TTD</span>
+                        </button>
                         <a id="previewOpenTabBtn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">
                             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                             <span>Buka di Drive</span>
@@ -333,6 +341,97 @@
                 </div>
                 <div class="bg-slate-100 h-[72vh] w-full">
                     <iframe id="previewIframe" src="" class="w-full h-full border-0" allow="autoplay"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL PRATINJAU, EDIT & TANDA TANGAN BA LANGSUNG
+    ====================================================================== -->
+    <div id="modalSignBA" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; overflow:auto; padding:20px;">
+        <div style="max-width:1100px; margin:auto; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,0.25);">
+
+            <!-- Header Modal -->
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; background:#1e3a8a; color:#fff;">
+                <div>
+                    <h3 style="margin:0; font-size:18px; font-weight:700;">Pratinjau, Edit & Tanda Tangan BA</h3>
+                    <small id="signSchoolTitle" style="opacity:0.9;"></small>
+                </div>
+                <button type="button" onclick="closeSignModal()" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">&times;</button>
+            </div>
+
+            <!-- Body Modal: Kiri Pratinjau PDF, Kanan Form Edit & Canvas TTD -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:16px; padding:20px;">
+
+                <!-- Kolom Kiri: Pratinjau Dokumen BA -->
+                <div style="border:1px solid #e5e7eb; border-radius:8px; background:#f8fafc; padding:12px; max-height:75vh; overflow:auto; text-align:center;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <span style="font-size:13px; color:#475569;">Halaman <span id="currentPageNum">1</span> / <span id="totalPageNum">1</span></span>
+                        <div>
+                            <button type="button" onclick="changePdfPage(-1)" style="padding:4px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer;">&laquo; Prev</button>
+                            <button type="button" onclick="changePdfPage(1)" style="padding:4px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer;">Next &raquo;</button>
+                        </div>
+                    </div>
+                    <div id="pdfPreviewWrapper" style="position:relative; display:inline-block; box-shadow:0 2px 8px rgba(0,0,0,0.12);">
+                        <canvas id="pdfRenderCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Panel Edit Data & Tanda Tangan -->
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <div style="background:#f1f5f9; padding:12px; border-radius:8px;">
+                        <strong style="font-size:14px; display:block; margin-bottom:8px;">1. Edit Data / Catatan Tambahan di BA</strong>
+                        <label style="font-size:12px;">Nama Kepala Sekolah</label>
+                        <input id="editKepsek" type="text" style="width:100%; padding:6px; margin-bottom:6px; border:1px solid #cbd5e1; border-radius:6px;">
+
+                        <label style="font-size:12px;">ID Pelanggan (IDPEL)</label>
+                        <input id="editIdpel" type="text" style="width:100%; padding:6px; margin-bottom:6px; border:1px solid #cbd5e1; border-radius:6px;">
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                            <div>
+                                <label style="font-size:12px;">Daya Awal</label>
+                                <input id="editDayaAwal" type="text" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px;">
+                            </div>
+                            <div>
+                                <label style="font-size:12px;">Daya Akhir</label>
+                                <input id="editDayaAkhir" type="text" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px;">
+                            </div>
+                        </div>
+
+                        <label style="font-size:12px; display:block; margin-top:6px;">Catatan / Koreksi Tambahan (Dicetak di PDF)</label>
+                        <input id="editCatatanPdf" type="text" placeholder="Contoh: Koreksi daya sesuai fisik lapangan" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px;">
+                    </div>
+
+                    <div style="background:#f1f5f9; padding:12px; border-radius:8px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <strong style="font-size:14px;">2. Tanda Tangan Langsung</strong>
+                            <button type="button" onclick="clearSignaturePad()" style="font-size:12px; padding:3px 8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer;">Hapus TTD</button>
+                        </div>
+                        <canvas id="signatureCanvas" width="380" height="150" style="width:100%; height:150px; background:#fff; border:1px dashed #64748b; border-radius:6px; touch-action:none;"></canvas>
+
+                        <!-- Pengaturan Posisi TTD di Halaman PDF -->
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; font-size:12px;">
+                            <div>
+                                <label>Posisi Horizontal (X %)</label>
+                                <input id="sigPosX" type="number" value="65" min="5" max="85" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:6px;">
+                            </div>
+                            <div>
+                                <label>Posisi Vertikal dari Bawah (Y %)</label>
+                                <input id="sigPosY" type="number" value="18" min="5" max="85" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:6px;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi -->
+                    <div style="display:flex; flex-direction:column; gap:8px; margin-top:auto;">
+                        <button type="button" id="btnSaveAndUploadBA" onclick="processEditSignAndUpload(true)" style="padding:10px; background:#16a34a; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">
+                            Simpan TTD & Langsung Upload ke Drive
+                        </button>
+                        <button type="button" onclick="processEditSignAndUpload(false)" style="padding:8px; background:#2563eb; color:#fff; border:none; border-radius:8px; cursor:pointer;">
+                            Download PDF Bertandatangan ke Perangkat
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -816,6 +915,7 @@ function createJsonResponse(obj) {
                 jenjang: 'PAUD',
                 kecamatan: 'ADIPALA',
                 desa: 'GOMBOLHARJO',
+                kepsek: '',
                 idpel: '525011135516',
                 dayaAwal: '450 VA',
                 dayaAkhir: '2200 VA',
@@ -832,6 +932,7 @@ function createJsonResponse(obj) {
                 jenjang: 'SD',
                 kecamatan: 'ADIPALA',
                 desa: 'GOMBOLHARJO',
+                kepsek: '',
                 idpel: '525010484733',
                 dayaAwal: '1300 VA',
                 dayaAkhir: '3500 VA',
@@ -848,6 +949,7 @@ function createJsonResponse(obj) {
                 jenjang: 'SD',
                 kecamatan: 'ADIPALA',
                 desa: 'GOMBOLHARJO',
+                kepsek: '',
                 idpel: '525010577570',
                 dayaAwal: '1300 VA',
                 dayaAkhir: '3500 VA',
@@ -895,6 +997,8 @@ function createJsonResponse(obj) {
 
             return {
                 ...row,
+                rowNumber: row.rowNumber || row.rowIndex,
+                nama: row.nama || row.namaSekolah,
                 linkBT: btClean,
                 linkBU: buClean,
                 docUrl: links.viewUrl,
@@ -909,6 +1013,16 @@ function createJsonResponse(obj) {
         let gasWebAppUrl = localStorage.getItem('cilacap_ba_gas_url') || DEFAULT_GAS_WEB_APP_URL;
         let currentUploadSchool = null;
         let selectedFileObject = null;
+
+        // State Pratinjau, Edit & Tanda Tangan Langsung
+        if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        let currentSchoolItem = null;
+        let originalPdfBytes = null;
+        let pdfDocInstance = null;
+        let currentPdfPage = 1;
+        let signaturePad = null;
 
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
@@ -1038,7 +1152,7 @@ function createJsonResponse(obj) {
             const totalSekolah = allSchools.length;
             const kecSet = new Set(allSchools.map(s => s.kecamatan).filter(Boolean));
             const jenjangSet = new Set(allSchools.map(s => s.jenjang).filter(Boolean));
-            const uploadedCount = allSchools.filter(s => s.uploadedStatus === 'SUDAH UPLOAD' || s.uploadedFileUrl).length;
+            const uploadedCount = allSchools.filter(s => s.uploaded || s.uploadedStatus === 'SUDAH UPLOAD' || s.uploadedFileUrl).length;
 
             document.getElementById('statTotalSekolah').textContent = totalSekolah.toLocaleString('id-ID');
             document.getElementById('statTotalKecamatan').textContent = kecSet.size.toLocaleString('id-ID');
@@ -1088,8 +1202,9 @@ function createJsonResponse(obj) {
             document.getElementById('filterBadge').classList.toggle('hidden', !isFilterActive);
 
             filteredSchools = allSchools.filter(school => {
+                const schoolName = school.namaSekolah || school.nama || '';
                 const matchQuery = !query ||
-                    (school.namaSekolah && school.namaSekolah.toLowerCase().includes(query)) ||
+                    schoolName.toLowerCase().includes(query) ||
                     (school.npsn && school.npsn.toLowerCase().includes(query)) ||
                     (school.idpel && school.idpel.toLowerCase().includes(query)) ||
                     (school.desa && school.desa.toLowerCase().includes(query));
@@ -1097,7 +1212,7 @@ function createJsonResponse(obj) {
                 const matchKec = selectedKec === 'ALL' || school.kecamatan === selectedKec;
                 const matchJenjang = selectedJenjang === 'ALL' || school.jenjang === selectedJenjang;
 
-                const isUploaded = school.uploadedStatus === 'SUDAH UPLOAD' || Boolean(school.uploadedFileUrl);
+                const isUploaded = Boolean(school.uploaded) || school.uploadedStatus === 'SUDAH UPLOAD' || Boolean(school.uploadedFileUrl);
                 const hasDocLink = Boolean(school.docUrl);
 
                 let matchStatus = true;
@@ -1179,7 +1294,7 @@ function createJsonResponse(obj) {
 
             container.innerHTML = sortedKecamatan.map(kec => {
                 const schoolsInKec = groups[kec];
-                const uploadedInKec = schoolsInKec.filter(s => s.uploadedStatus === 'SUDAH UPLOAD' || s.uploadedFileUrl).length;
+                const uploadedInKec = schoolsInKec.filter(s => s.uploaded || s.uploadedStatus === 'SUDAH UPLOAD' || s.uploadedFileUrl).length;
                 const cardsHtml = schoolsInKec.map(school => buildSchoolCardHtml(school)).join('');
 
                 return `
@@ -1208,7 +1323,9 @@ function createJsonResponse(obj) {
         }
 
         function buildSchoolCardHtml(school) {
-            const isUploaded = school.uploadedStatus === 'SUDAH UPLOAD' || Boolean(school.uploadedFileUrl);
+            const schoolName = school.namaSekolah || school.nama || '-';
+            const rowRef = school.rowNumber || school.rowIndex || '';
+            const isUploaded = Boolean(school.uploaded) || school.uploadedStatus === 'SUDAH UPLOAD' || Boolean(school.uploadedFileUrl);
             const hasDoc = Boolean(school.docUrl);
 
             let jenjangBadgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
@@ -1244,8 +1361,8 @@ function createJsonResponse(obj) {
                         </div>
 
                         <div>
-                            <h3 class="text-base font-bold text-slate-900 leading-snug line-clamp-2" title="${escapeHtml(school.namaSekolah)}">
-                                ${escapeHtml(school.namaSekolah)}
+                            <h3 class="text-base font-bold text-slate-900 leading-snug line-clamp-2" title="${escapeHtml(schoolName)}">
+                                ${escapeHtml(schoolName)}
                             </h3>
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-slate-500">
                                 <span class="font-mono font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded">NPSN: ${escapeHtml(school.npsn || '-')}</span>
@@ -1286,14 +1403,18 @@ function createJsonResponse(obj) {
                         </div>
 
                         ${hasDoc ? `
-                            <div class="grid grid-cols-2 gap-2">
-                                <button type="button" onclick="openPreviewModal('${escapeHtml(school.npsn)}', ${school.rowIndex})" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button type="button" onclick="openPreviewModal('${escapeHtml(school.npsn)}', '${escapeHtml(rowRef)}')" class="inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
                                     <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                                     <span>Pratinjau</span>
                                 </button>
-                                <a href="${escapeHtml(school.docUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition">
+                                <button type="button" onclick="openPreviewAndSignByRef('${escapeHtml(school.npsn)}', '${escapeHtml(rowRef)}')" class="inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-semibold transition">
+                                    <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                                    <span>Edit & TTD</span>
+                                </button>
+                                <a href="${escapeHtml(school.docUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition">
                                     <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                    <span>Buka / Unduh</span>
+                                    <span>Unduh</span>
                                 </a>
                             </div>
                         ` : `
@@ -1303,7 +1424,7 @@ function createJsonResponse(obj) {
                             </button>
                         `}
 
-                        <button type="button" onclick="openUploadModal('${escapeHtml(school.npsn)}', ${school.rowIndex})" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl ${isUploaded ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300'} text-xs font-semibold shadow-sm transition">
+                        <button type="button" onclick="openUploadModal('${escapeHtml(school.npsn)}', '${escapeHtml(rowRef)}')" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl ${isUploaded ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300'} text-xs font-semibold shadow-sm transition">
                             <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
                             <span>${isUploaded ? 'Upload Ulang BA TTD' : 'Upload BA TTD'}</span>
                         </button>
@@ -1314,14 +1435,16 @@ function createJsonResponse(obj) {
 
         function renderTableView(container) {
             const rowsHtml = filteredSchools.map((school, idx) => {
-                const isUploaded = school.uploadedStatus === 'SUDAH UPLOAD' || Boolean(school.uploadedFileUrl);
+                const schoolName = school.namaSekolah || school.nama || '-';
+                const rowRef = school.rowNumber || school.rowIndex || '';
+                const isUploaded = Boolean(school.uploaded) || school.uploadedStatus === 'SUDAH UPLOAD' || Boolean(school.uploadedFileUrl);
                 const hasDoc = Boolean(school.docUrl);
 
                 return `
                     <tr class="hover:bg-slate-50/90 transition border-b border-slate-100 last:border-none">
                         <td class="px-4 py-3 text-xs text-slate-500 font-medium">${idx + 1}</td>
                         <td class="px-4 py-3">
-                            <div class="font-bold text-xs sm:text-sm text-slate-900">${escapeHtml(school.namaSekolah)}</div>
+                            <div class="font-bold text-xs sm:text-sm text-slate-900">${escapeHtml(schoolName)}</div>
                             <div class="text-[11px] text-slate-500 font-mono">NPSN: ${escapeHtml(school.npsn || '-')} • IDPEL: ${escapeHtml(school.idpel || '-')}</div>
                         </td>
                         <td class="px-4 py-3 text-xs">
@@ -1343,16 +1466,20 @@ function createJsonResponse(obj) {
                         <td class="px-4 py-3 text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1.5">
                                 ${hasDoc ? `
-                                    <button type="button" onclick="openPreviewModal('${escapeHtml(school.npsn)}', ${school.rowIndex})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+                                    <button type="button" onclick="openPreviewModal('${escapeHtml(school.npsn)}', '${escapeHtml(rowRef)}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
                                         <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                                         <span>Pratinjau</span>
+                                    </button>
+                                    <button type="button" onclick="openPreviewAndSignByRef('${escapeHtml(school.npsn)}', '${escapeHtml(rowRef)}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-semibold transition">
+                                        <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                                        <span>Edit & TTD</span>
                                     </button>
                                     <a href="${escapeHtml(school.docUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition">
                                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
                                         <span>Unduh</span>
                                     </a>
                                 ` : `<span class="text-xs text-slate-400 px-2">No Link</span>`}
-                                <button type="button" onclick="openUploadModal('${escapeHtml(school.npsn)}', ${school.rowIndex})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                                <button type="button" onclick="openUploadModal('${escapeHtml(school.npsn)}', '${escapeHtml(rowRef)}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
                                     <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                                     <span>Upload</span>
                                 </button>
@@ -1386,19 +1513,32 @@ function createJsonResponse(obj) {
             `;
         }
 
+        function findSchoolByRef(npsn, rowRef) {
+            const numRef = Number(rowRef);
+            return allSchools.find(s =>
+                numRef > 0 && (Number(s.rowNumber) === numRef || Number(s.rowIndex) === numRef)
+            ) || allSchools.find(s => String(s.npsn) === String(npsn));
+        }
+
         // =====================================================================
         // MODAL PRATINJAU DOKUMEN BA
         // =====================================================================
         function openPreviewModal(npsn, rowIndex) {
-            const school = allSchools.find(s => String(s.npsn) === String(npsn) && Number(s.rowIndex) === Number(rowIndex))
-                || allSchools.find(s => String(s.npsn) === String(npsn));
-
+            const school = findSchoolByRef(npsn, rowIndex);
             if (!school || !school.previewUrl) return;
 
-            document.getElementById('previewModalTitle').textContent = `Pratinjau BA - ${school.namaSekolah}`;
+            const schoolName = school.namaSekolah || school.nama || '-';
+            document.getElementById('previewModalTitle').textContent = `Pratinjau BA - ${schoolName}`;
             document.getElementById('previewModalSubtitle').textContent = `NPSN: ${school.npsn || '-'} • Kec. ${school.kecamatan} • IDPEL: ${school.idpel || '-'}`;
             document.getElementById('previewOpenTabBtn').href = school.docUrl || school.previewUrl;
             document.getElementById('previewIframe').src = school.previewUrl;
+
+            const editSignBtn = document.getElementById('previewEditSignBtn');
+            editSignBtn.onclick = () => {
+                closePreviewModal();
+                openPreviewAndSignModal(school);
+            };
+
             document.getElementById('previewModal').classList.remove('hidden');
             lucide.createIcons();
         }
@@ -1409,19 +1549,267 @@ function createJsonResponse(obj) {
         }
 
         // =====================================================================
+        // MODAL PRATINJAU, EDIT & TANDA TANGAN BA LANGSUNG
+        // =====================================================================
+        function openPreviewAndSignByRef(npsn, rowIndex) {
+            const school = findSchoolByRef(npsn, rowIndex);
+            if (!school) return;
+            openPreviewAndSignModal(school);
+        }
+
+        async function openPreviewAndSignModal(schoolItem) {
+            const activeWebAppUrl = gasWebAppUrl || DEFAULT_GAS_WEB_APP_URL;
+            if (!activeWebAppUrl || !activeWebAppUrl.startsWith('https://')) {
+                alert('URL Google Apps Script Web App belum dikonfigurasi. Silakan atur URL Web App terlebih dahulu pada menu Konfigurasi Apps Script.');
+                openSetupModal('config');
+                return;
+            }
+
+            const schoolName = schoolItem.namaSekolah || schoolItem.nama || 'SEKOLAH';
+            const rowNum = schoolItem.rowNumber || schoolItem.rowIndex;
+
+            currentSchoolItem = {
+                ...schoolItem,
+                nama: schoolName,
+                namaSekolah: schoolName,
+                rowNumber: rowNum
+            };
+
+            document.getElementById('signSchoolTitle').textContent = `${schoolItem.npsn || '-'} - ${schoolName} (Kec. ${schoolItem.kecamatan || '-'})`;
+            document.getElementById('editKepsek').value = schoolItem.kepsek || '';
+            document.getElementById('editIdpel').value = schoolItem.idpel || '';
+            document.getElementById('editDayaAwal').value = schoolItem.dayaAwal || '';
+            document.getElementById('editDayaAkhir').value = schoolItem.dayaAkhir || '';
+            document.getElementById('editCatatanPdf').value = '';
+
+            document.getElementById('modalSignBA').style.display = 'block';
+
+            const sigCanvas = document.getElementById('signatureCanvas');
+            signaturePad = new SignaturePad(sigCanvas, { penColor: '#0f172a' });
+
+            try {
+                const res = await fetch(`${activeWebAppUrl}?action=getFileBase64&rowNumber=${encodeURIComponent(rowNum)}`);
+                const json = await res.json();
+
+                if (json.status !== 'success') {
+                    alert(json.message || 'Gagal memuat file BA.');
+                    closeSignModal();
+                    return;
+                }
+
+                if (json.schoolData) {
+                    if (!document.getElementById('editKepsek').value && json.schoolData.kepsek) {
+                        document.getElementById('editKepsek').value = json.schoolData.kepsek;
+                    }
+                    if (!document.getElementById('editIdpel').value && json.schoolData.idpel) {
+                        document.getElementById('editIdpel').value = json.schoolData.idpel;
+                    }
+                    if (!document.getElementById('editDayaAwal').value && json.schoolData.dayaAwal) {
+                        document.getElementById('editDayaAwal').value = json.schoolData.dayaAwal;
+                    }
+                    if (!document.getElementById('editDayaAkhir').value && json.schoolData.dayaAkhir) {
+                        document.getElementById('editDayaAkhir').value = json.schoolData.dayaAkhir;
+                    }
+                }
+
+                const binaryStr = atob(json.base64Data);
+                const bytes = new Uint8Array(binaryStr.length);
+                for (let i = 0; i < binaryStr.length; i++) {
+                    bytes[i] = binaryStr.charCodeAt(i);
+                }
+                originalPdfBytes = bytes;
+
+                pdfDocInstance = await pdfjsLib.getDocument({ data: originalPdfBytes }).promise;
+                document.getElementById('totalPageNum').textContent = pdfDocInstance.numPages;
+                currentPdfPage = pdfDocInstance.numPages;
+                renderPdfPage(currentPdfPage);
+            } catch (err) {
+                alert('Gagal memuat pratinjau PDF: ' + err.message);
+                closeSignModal();
+            }
+        }
+
+        async function renderPdfPage(pageNum) {
+            if (!pdfDocInstance) return;
+            const page = await pdfDocInstance.getPage(pageNum);
+            const viewport = page.getViewport({ scale: 1.15 });
+            const canvas = document.getElementById('pdfRenderCanvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            document.getElementById('currentPageNum').textContent = pageNum;
+
+            await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+        }
+
+        function changePdfPage(delta) {
+            if (!pdfDocInstance) return;
+            const next = currentPdfPage + delta;
+            if (next >= 1 && next <= pdfDocInstance.numPages) {
+                currentPdfPage = next;
+                renderPdfPage(currentPdfPage);
+            }
+        }
+
+        function clearSignaturePad() {
+            if (signaturePad) signaturePad.clear();
+        }
+
+        function closeSignModal() {
+            document.getElementById('modalSignBA').style.display = 'none';
+            originalPdfBytes = null;
+            pdfDocInstance = null;
+        }
+
+        async function processEditSignAndUpload(autoUploadToDrive) {
+            if (!originalPdfBytes || !currentSchoolItem) return;
+
+            if (autoUploadToDrive && (!signaturePad || signaturePad.isEmpty())) {
+                alert('Silakan bubuhkan tanda tangan terlebih dahulu sebelum mengunggah ke Drive.');
+                return;
+            }
+
+            const btn = document.getElementById('btnSaveAndUploadBA');
+            btn.disabled = true;
+            btn.textContent = 'Memproses & Mengunggah...';
+
+            try {
+                const pdfDoc = await PDFLib.PDFDocument.load(originalPdfBytes);
+                const pages = pdfDoc.getPages();
+                const targetPage = pages[currentPdfPage - 1];
+                const { width, height } = targetPage.getSize();
+                const font = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+
+                const catatan = document.getElementById('editCatatanPdf').value.trim();
+                const kepsekBaru = document.getElementById('editKepsek').value.trim();
+                const idpelBaru = document.getElementById('editIdpel').value.trim();
+                const dayaAwalBaru = document.getElementById('editDayaAwal').value.trim();
+                const dayaAkhirBaru = document.getElementById('editDayaAkhir').value.trim();
+
+                if (catatan) {
+                    targetPage.drawText(`Catatan Koreksi: ${catatan}`, {
+                        x: 40,
+                        y: 45,
+                        size: 9,
+                        font: font,
+                        color: PDFLib.rgb(0.1, 0.1, 0.1)
+                    });
+                }
+
+                if (signaturePad && !signaturePad.isEmpty()) {
+                    const sigDataUrl = signaturePad.toDataURL('image/png');
+                    const sigImage = await pdfDoc.embedPng(sigDataUrl);
+
+                    const posXPercent = Number(document.getElementById('sigPosX').value || 65) / 100;
+                    const posYPercent = Number(document.getElementById('sigPosY').value || 18) / 100;
+
+                    const sigWidth = 130;
+                    const sigHeight = 55;
+
+                    targetPage.drawImage(sigImage, {
+                        x: width * posXPercent,
+                        y: height * posYPercent,
+                        width: sigWidth,
+                        height: sigHeight
+                    });
+
+                    if (kepsekBaru) {
+                        targetPage.drawText(kepsekBaru, {
+                            x: width * posXPercent,
+                            y: (height * posYPercent) - 12,
+                            size: 9,
+                            font: font,
+                            color: PDFLib.rgb(0, 0, 0)
+                        });
+                    }
+                }
+
+                const modifiedPdfBytes = await pdfDoc.save();
+                const cleanSchoolName = String(currentSchoolItem.nama || 'SEKOLAH').replace(/[^a-zA-Z0-9\s\-_]/g, '').trim();
+                const fileName = `${currentSchoolItem.npsn || 'NONPSN'}_${cleanSchoolName}_BA_SIGNED.pdf`;
+
+                if (!autoUploadToDrive) {
+                    const blob = new Blob([modifiedPdfBytes], { type: 'application/pdf' });
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(blob);
+                    link.download = fileName;
+                    link.click();
+                    return;
+                }
+
+                const activeWebAppUrl = gasWebAppUrl || DEFAULT_GAS_WEB_APP_URL;
+                let binary = '';
+                for (let i = 0; i < modifiedPdfBytes.length; i++) {
+                    binary += String.fromCharCode(modifiedPdfBytes[i]);
+                }
+                const base64Pdf = btoa(binary);
+
+                const response = await fetch(activeWebAppUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify({
+                        rowNumber: currentSchoolItem.rowNumber,
+                        rowIndex: currentSchoolItem.rowNumber,
+                        npsn: currentSchoolItem.npsn,
+                        namaSekolah: currentSchoolItem.nama,
+                        kecamatan: currentSchoolItem.kecamatan,
+                        fileName: fileName,
+                        mimeType: 'application/pdf',
+                        base64Data: base64Pdf,
+                        sourceType: 'inline_sign_edit',
+                        editedFields: {
+                            kepsek: kepsekBaru,
+                            idpel: idpelBaru,
+                            dayaAwal: dayaAwalBaru,
+                            dayaAkhir: dayaAkhirBaru
+                        }
+                    })
+                });
+
+                const result = await response.json();
+                if (result.status === 'success') {
+                    const targetRecord = findSchoolByRef(currentSchoolItem.npsn, currentSchoolItem.rowNumber);
+                    if (targetRecord) {
+                        targetRecord.uploaded = true;
+                        targetRecord.uploadedStatus = 'SUDAH UPLOAD';
+                        if (result.fileUrl) targetRecord.uploadedFileUrl = result.fileUrl;
+                        targetRecord.kepsek = kepsekBaru;
+                        targetRecord.idpel = idpelBaru;
+                        targetRecord.dayaAwal = dayaAwalBaru;
+                        targetRecord.dayaAkhir = dayaAkhirBaru;
+                    }
+
+                    updateSummaryStats();
+                    applyFilters();
+                    alert('Berhasil! Dokumen BA telah ditandatangani dan otomatis tersimpan ke Google Drive.');
+                    closeSignModal();
+                } else {
+                    alert(result.message || 'Gagal mengunggah hasil tanda tangan.');
+                }
+            } catch (err) {
+                alert('Terjadi kesalahan: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Simpan TTD & Langsung Upload ke Drive';
+            }
+        }
+
+        // =====================================================================
         // MODAL UPLOAD DOKUMEN BA BERTANDATANGAN KE GOOGLE DRIVE
         // =====================================================================
         function openUploadModal(npsn, rowIndex) {
-            const school = allSchools.find(s => String(s.npsn) === String(npsn) && Number(s.rowIndex) === Number(rowIndex))
-                || allSchools.find(s => String(s.npsn) === String(npsn));
-
+            const school = findSchoolByRef(npsn, rowIndex);
             if (!school) return;
             currentUploadSchool = school;
             selectedFileObject = null;
 
+            const schoolName = school.namaSekolah || school.nama || '-';
             document.getElementById('modalSchoolJenjang').textContent = school.jenjang || 'SEKOLAH';
             document.getElementById('modalSchoolNpsn').textContent = `NPSN: ${school.npsn || '-'}`;
-            document.getElementById('modalSchoolName').textContent = school.namaSekolah;
+            document.getElementById('modalSchoolName').textContent = schoolName;
             document.getElementById('modalSchoolMeta').textContent = `Kec. ${school.kecamatan} • Desa ${school.desa || '-'} • IDPEL: ${school.idpel || '-'}`;
 
             const dlBox = document.getElementById('modalDownloadBox');
@@ -1433,7 +1821,7 @@ function createJsonResponse(obj) {
                 dlBox.classList.add('hidden');
             }
 
-            const cleanSchoolName = (school.namaSekolah || 'SEKOLAH').replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');
+            const cleanSchoolName = schoolName.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');
             const cleanNpsn = (school.npsn || '00000000').replace(/[^a-zA-Z0-9]/g, '');
             document.getElementById('previewFormattedName').textContent = `${cleanNpsn}_${cleanSchoolName}_BA_SIGNED.pdf`;
 
@@ -1484,8 +1872,9 @@ function createJsonResponse(obj) {
             document.getElementById('selectedFileSize').textContent = formatFileSize(file.size);
 
             if (currentUploadSchool) {
+                const schoolName = currentUploadSchool.namaSekolah || currentUploadSchool.nama || 'SEKOLAH';
                 const ext = file.name.split('.').pop().toLowerCase() || 'pdf';
-                const cleanSchoolName = (currentUploadSchool.namaSekolah || 'SEKOLAH').replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');
+                const cleanSchoolName = schoolName.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');
                 const cleanNpsn = (currentUploadSchool.npsn || '00000000').replace(/[^a-zA-Z0-9]/g, '');
                 document.getElementById('previewFormattedName').textContent = `${cleanNpsn}_${cleanSchoolName}_BA_SIGNED.${ext}`;
             }
@@ -1535,9 +1924,11 @@ function createJsonResponse(obj) {
 
             try {
                 const base64Data = await readFileAsBase64(selectedFileObject);
+                const schoolName = currentUploadSchool.namaSekolah || currentUploadSchool.nama || 'SEKOLAH';
+                const rowRef = currentUploadSchool.rowNumber || currentUploadSchool.rowIndex;
 
                 const ext = selectedFileObject.name.split('.').pop().toLowerCase() || 'pdf';
-                const cleanSchoolName = (currentUploadSchool.namaSekolah || 'SEKOLAH').replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');
+                const cleanSchoolName = schoolName.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');
                 const cleanNpsn = (currentUploadSchool.npsn || '00000000').replace(/[^a-zA-Z0-9]/g, '');
                 const formattedFileName = `${cleanNpsn}_${cleanSchoolName}_BA_SIGNED.${ext}`;
 
@@ -1547,13 +1938,15 @@ function createJsonResponse(obj) {
 
                 if (gasWebAppUrl && gasWebAppUrl.startsWith('https://')) {
                     const payload = {
-                        rowIndex: currentUploadSchool.rowIndex,
+                        rowIndex: rowRef,
+                        rowNumber: rowRef,
                         npsn: currentUploadSchool.npsn,
-                        namaSekolah: currentUploadSchool.namaSekolah,
+                        namaSekolah: schoolName,
                         kecamatan: currentUploadSchool.kecamatan,
                         fileName: formattedFileName,
                         mimeType: selectedFileObject.type,
                         base64Data: base64Data,
+                        sourceType: 'manual_upload',
                         uploaderName: uploaderName,
                         uploaderPhone: uploaderPhone,
                         uploaderNote: uploaderNote
@@ -1576,6 +1969,7 @@ function createJsonResponse(obj) {
                     progressPercent.textContent = '100%';
                     progressLabel.textContent = 'Selesai!';
 
+                    currentUploadSchool.uploaded = true;
                     currentUploadSchool.uploadedStatus = 'SUDAH UPLOAD';
                     currentUploadSchool.uploadedFileUrl = result.fileUrl;
                     currentUploadSchool.uploadedTime = result.uploadedTime;
@@ -1595,12 +1989,14 @@ function createJsonResponse(obj) {
                     progressLabel.textContent = 'Simulasi selesai!';
 
                     const demoFolderUrl = `https://drive.google.com/drive/folders/${DRIVE_FOLDER_ID}?usp=sharing`;
+                    currentUploadSchool.uploaded = true;
                     currentUploadSchool.uploadedStatus = 'SUDAH UPLOAD';
                     currentUploadSchool.uploadedFileUrl = demoFolderUrl;
                     currentUploadSchool.uploadedTime = new Date().toLocaleString('id-ID');
 
                     const localDemoUploads = JSON.parse(localStorage.getItem('cilacap_ba_demo_uploads') || '{}');
                     localDemoUploads[currentUploadSchool.npsn] = {
+                        uploaded: true,
                         uploadedStatus: 'SUDAH UPLOAD',
                         uploadedFileUrl: demoFolderUrl,
                         uploadedTime: currentUploadSchool.uploadedTime
