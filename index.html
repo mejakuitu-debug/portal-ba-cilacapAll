@@ -1024,6 +1024,15 @@ function createJsonResponse(obj) {
         let currentPdfPage = 1;
         let signaturePad = null;
 
+        function isValidPdfBytes(bytes) {
+            if (!bytes || bytes.length < 5) return false;
+            return bytes[0] === 0x25 &&
+                   bytes[1] === 0x50 &&
+                   bytes[2] === 0x44 &&
+                   bytes[3] === 0x46 &&
+                   bytes[4] === 0x2D;
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             document.getElementById('gasCodeTextarea').value = BACKEND_GAS_SOURCE_CODE;
@@ -1156,7 +1165,7 @@ function createJsonResponse(obj) {
 
             document.getElementById('statTotalSekolah').textContent = totalSekolah.toLocaleString('id-ID');
             document.getElementById('statTotalKecamatan').textContent = kecSet.size.toLocaleString('id-ID');
-            document.getElementById('statTotalJenjang').textContent = jenjangSet.size.toLocaleString('id-ID');
+            document.getElementById('statTotalJenjang').textContent = jenjangSet.toLocaleString('id-ID');
             document.getElementById('statTotalUploaded').textContent = uploadedCount.toLocaleString('id-ID');
         }
 
@@ -1675,9 +1684,30 @@ function createJsonResponse(obj) {
             btn.textContent = 'Memproses & Mengunggah...';
 
             try {
-                const pdfDoc = await PDFLib.PDFDocument.load(originalPdfBytes);
+                let pdfDoc;
+                if (isValidPdfBytes(originalPdfBytes)) {
+                    pdfDoc = await PDFLib.PDFDocument.load(originalPdfBytes);
+                } else {
+                    // Fallback jika file bukan PDF berheader %PDF-: buat PDF baru dari pratinjau kanvas
+                    const renderCanvas = document.getElementById('pdfRenderCanvas');
+                    if (!renderCanvas || renderCanvas.width === 0 || renderCanvas.height === 0) {
+                        throw new Error('Dokumen tidak berformat PDF valid dan pratinjau halaman tidak tersedia.');
+                    }
+                    pdfDoc = await PDFLib.PDFDocument.create();
+                    const imgDataUrl = renderCanvas.toDataURL('image/png');
+                    const embeddedImg = await pdfDoc.embedPng(imgDataUrl);
+                    const fallbackPage = pdfDoc.addPage([embeddedImg.width, embeddedImg.height]);
+                    fallbackPage.drawImage(embeddedImg, {
+                        x: 0,
+                        y: 0,
+                        width: embeddedImg.width,
+                        height: embeddedImg.height
+                    });
+                }
+
                 const pages = pdfDoc.getPages();
-                const targetPage = pages[currentPdfPage - 1];
+                const pageIndex = Math.min(Math.max((currentPdfPage || 1) - 1, 0), pages.length - 1);
+                const targetPage = pages[pageIndex];
                 const { width, height } = targetPage.getSize();
                 const font = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
 
@@ -2145,3 +2175,4 @@ function createJsonResponse(obj) {
     </script>
 </body>
 </html>
+```[cite: 3]
