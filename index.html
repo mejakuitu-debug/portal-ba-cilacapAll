@@ -1033,6 +1033,24 @@ function createJsonResponse(obj) {
             };
         }
 
+        function buildIdpelFileName(schoolItem) {
+            // Ambil hanya angka dari IDPEL, lalu ambil 5 digit pertama (fallback '00000' jika kosong)
+            const rawIdpel = String(schoolItem.idpel || '').replace(/\D/g, '');
+            const idpelPrefix = rawIdpel ? rawIdpel.slice(0, 5) : '00000';
+
+            // Ambil nama file asli dari link Drive (atau fallback ke nama sekolah jika belum termuat)
+            const fallbackName = String(schoolItem.nama || schoolItem.namaSekolah || 'DOKUMEN_BA').trim();
+            const rawOriginalName = String(schoolItem.originalFileName || fallbackName).trim();
+
+            // Hapus ekstensi lama (.pdf/.doc/.docx) agar tidak menjadi .docx.pdf, dan bersihkan karakter ilegal
+            const baseNameWithoutExt = rawOriginalName
+                .replace(/\.[^/.]+$/, '')
+                .replace(/[\\/:*?"<>|]/g, '')
+                .trim();
+
+            return `${idpelPrefix}_${baseNameWithoutExt}.pdf`;
+        }
+
         let allSchools = [];
         let filteredSchools = [];
         let viewMode = 'grouped';
@@ -1647,6 +1665,11 @@ function createJsonResponse(obj) {
                     return;
                 }
 
+                // Simpan nama file asli dari link Google Drive
+                if (json.originalFileName) {
+                    currentSchoolItem.originalFileName = json.originalFileName;
+                }
+
                 if (json.schoolData) {
                     if (!document.getElementById('editNamaPenandatangan').value && json.schoolData.kepsek) {
                         document.getElementById('editNamaPenandatangan').value = json.schoolData.kepsek;
@@ -1821,8 +1844,7 @@ function createJsonResponse(obj) {
                 }
 
                 const modifiedPdfBytes = await pdfDoc.save();
-                const cleanSchoolName = String(currentSchoolItem.nama || 'SEKOLAH').replace(/[^a-zA-Z0-9\s\-_]/g, '').trim();
-                const fileName = `${currentSchoolItem.npsn || 'NONPSN'}_${cleanSchoolName}_BA_SIGNED.pdf`;
+                const fileName = buildIdpelFileName(currentSchoolItem);
 
                 if (!autoUploadToDrive) {
                     const blob = new Blob([modifiedPdfBytes], { type: 'application/pdf' });
@@ -2242,3 +2264,4 @@ function createJsonResponse(obj) {
     </script>
 </body>
 </html>
+```[cite: 1]
