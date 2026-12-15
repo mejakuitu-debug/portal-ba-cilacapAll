@@ -378,47 +378,53 @@
                     </div>
                 </div>
 
-                <!-- Kolom Kanan: Panel Edit Data & Tanda Tangan -->
+                <!-- Kolom Kanan: Panel Pernyataan Kesediaan & Tanda Tangan -->
                 <div style="display:flex; flex-direction:column; gap:12px;">
                     <div style="background:#f1f5f9; padding:12px; border-radius:8px;">
-                        <strong style="font-size:14px; display:block; margin-bottom:8px;">1. Edit Data / Catatan Tambahan di BA</strong>
-                        <label style="font-size:12px;">Nama Kepala Sekolah</label>
-                        <input id="editKepsek" type="text" style="width:100%; padding:6px; margin-bottom:6px; border:1px solid #cbd5e1; border-radius:6px;">
+                        <strong style="font-size:14px; display:block; margin-bottom:8px;">1. Pernyataan Kesediaan & Alasan di BA</strong>
 
-                        <label style="font-size:12px;">ID Pelanggan (IDPEL)</label>
-                        <input id="editIdpel" type="text" style="width:100%; padding:6px; margin-bottom:6px; border:1px solid #cbd5e1; border-radius:6px;">
-
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                            <div>
-                                <label style="font-size:12px;">Daya Awal</label>
-                                <input id="editDayaAwal" type="text" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px;">
-                            </div>
-                            <div>
-                                <label style="font-size:12px;">Daya Akhir</label>
-                                <input id="editDayaAkhir" type="text" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px;">
-                            </div>
+                        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px; font-size:12px; color:#0f172a;">
+                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#fff; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px;">
+                                <input id="checkBersedia" type="radio" name="kesediaanStatus" value="BERSEDIA" onchange="toggleAlasanField()">
+                                <span><strong>BERSEDIA</strong> menerima bantuan layanan ketenagalistrikan</span>
+                            </label>
+                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#fff; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px;">
+                                <input id="checkTidakBersedia" type="radio" name="kesediaanStatus" value="TIDAK_BERSEDIA" onchange="toggleAlasanField()">
+                                <span><strong>TIDAK BERSEDIA</strong> menerima bantuan &amp; meminta pembatalan</span>
+                            </label>
                         </div>
 
-                        <label style="font-size:12px; display:block; margin-top:6px;">Catatan / Koreksi Tambahan (Dicetak di PDF)</label>
-                        <input id="editCatatanPdf" type="text" placeholder="Contoh: Koreksi daya sesuai fisik lapangan" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px;">
+                        <label for="editAlasanKesediaan" style="font-size:12px; display:block; margin-bottom:4px;">Alasan (Jika Tidak Bersedia / Catatan Tambahan)</label>
+                        <textarea id="editAlasanKesediaan" rows="2" placeholder="Tuliskan alasan jika tidak bersedia atau catatan tambahan..." style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; background:#fff;"></textarea>
                     </div>
 
                     <div style="background:#f1f5f9; padding:12px; border-radius:8px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                            <strong style="font-size:14px;">2. Tanda Tangan Langsung</strong>
+                            <strong style="font-size:14px;">2. Tanda Tangan &amp; Identitas Penandatangan</strong>
                             <button type="button" onclick="clearSignaturePad()" style="font-size:12px; padding:3px 8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer;">Hapus TTD</button>
                         </div>
-                        <canvas id="signatureCanvas" width="380" height="150" style="width:100%; height:150px; background:#fff; border:1px dashed #64748b; border-radius:6px; touch-action:none;"></canvas>
+                        <canvas id="signatureCanvas" width="380" height="140" style="width:100%; height:140px; background:#fff; border:1px dashed #64748b; border-radius:6px; touch-action:none;"></canvas>
 
-                        <!-- Pengaturan Posisi TTD di Halaman PDF -->
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+                            <div>
+                                <label for="editNamaPenandatangan" style="font-size:12px; display:block;">Nama</label>
+                                <input id="editNamaPenandatangan" type="text" placeholder="Nama penandatangan" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; background:#fff;">
+                            </div>
+                            <div>
+                                <label for="editJabatanPenandatangan" style="font-size:12px; display:block;">Jabatan</label>
+                                <input id="editJabatanPenandatangan" type="text" placeholder="Contoh: Kepala Sekolah / Plt." style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; background:#fff;">
+                            </div>
+                        </div>
+
+                        <!-- Pengaturan Posisi TTD di Halaman PDF (Default tepat di bawah TK AISYIYAH 08 / Tanda Tangan) -->
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; font-size:12px;">
                             <div>
                                 <label>Posisi Horizontal (X %)</label>
-                                <input id="sigPosX" type="number" value="65" min="5" max="85" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:6px;">
+                                <input id="sigPosX" type="number" value="24" min="5" max="85" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
                             </div>
                             <div>
                                 <label>Posisi Vertikal dari Bawah (Y %)</label>
-                                <input id="sigPosY" type="number" value="18" min="5" max="85" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:6px;">
+                                <input id="sigPosY" type="number" value="17" min="5" max="85" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
                             </div>
                         </div>
                     </div>
@@ -1033,6 +1039,18 @@ function createJsonResponse(obj) {
                    bytes[4] === 0x2D;
         }
 
+        function toggleAlasanField() {
+            const tidakBersedia = document.getElementById('checkTidakBersedia');
+            const alasanInput = document.getElementById('editAlasanKesediaan');
+            if (!tidakBersedia || !alasanInput) return;
+            if (tidakBersedia.checked) {
+                alasanInput.placeholder = 'Wajib/disarankan mengisi alasan tidak bersedia...';
+                alasanInput.focus();
+            } else {
+                alasanInput.placeholder = 'Tuliskan alasan jika tidak bersedia atau catatan tambahan...';
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             document.getElementById('gasCodeTextarea').value = BACKEND_GAS_SOURCE_CODE;
@@ -1585,11 +1603,14 @@ function createJsonResponse(obj) {
             };
 
             document.getElementById('signSchoolTitle').textContent = `${schoolItem.npsn || '-'} - ${schoolName} (Kec. ${schoolItem.kecamatan || '-'})`;
-            document.getElementById('editKepsek').value = schoolItem.kepsek || '';
-            document.getElementById('editIdpel').value = schoolItem.idpel || '';
-            document.getElementById('editDayaAwal').value = schoolItem.dayaAwal || '';
-            document.getElementById('editDayaAkhir').value = schoolItem.dayaAkhir || '';
-            document.getElementById('editCatatanPdf').value = '';
+            document.getElementById('checkBersedia').checked = schoolItem.kesediaanStatus === 'BERSEDIA';
+            document.getElementById('checkTidakBersedia').checked = schoolItem.kesediaanStatus === 'TIDAK_BERSEDIA';
+            document.getElementById('editAlasanKesediaan').value = schoolItem.alasanKesediaan || '';
+            document.getElementById('editNamaPenandatangan').value = schoolItem.namaPenandatangan || schoolItem.kepsek || '';
+            document.getElementById('editJabatanPenandatangan').value = schoolItem.jabatanPenandatangan || 'Kepala Sekolah';
+            document.getElementById('sigPosX').value = schoolItem.sigPosX || '24';
+            document.getElementById('sigPosY').value = schoolItem.sigPosY || '17';
+            toggleAlasanField();
 
             document.getElementById('modalSignBA').style.display = 'block';
 
@@ -1607,17 +1628,8 @@ function createJsonResponse(obj) {
                 }
 
                 if (json.schoolData) {
-                    if (!document.getElementById('editKepsek').value && json.schoolData.kepsek) {
-                        document.getElementById('editKepsek').value = json.schoolData.kepsek;
-                    }
-                    if (!document.getElementById('editIdpel').value && json.schoolData.idpel) {
-                        document.getElementById('editIdpel').value = json.schoolData.idpel;
-                    }
-                    if (!document.getElementById('editDayaAwal').value && json.schoolData.dayaAwal) {
-                        document.getElementById('editDayaAwal').value = json.schoolData.dayaAwal;
-                    }
-                    if (!document.getElementById('editDayaAkhir').value && json.schoolData.dayaAkhir) {
-                        document.getElementById('editDayaAkhir').value = json.schoolData.dayaAkhir;
+                    if (!document.getElementById('editNamaPenandatangan').value && json.schoolData.kepsek) {
+                        document.getElementById('editNamaPenandatangan').value = json.schoolData.kepsek;
                     }
                 }
 
@@ -1709,50 +1721,72 @@ function createJsonResponse(obj) {
                 const pageIndex = Math.min(Math.max((currentPdfPage || 1) - 1, 0), pages.length - 1);
                 const targetPage = pages[pageIndex];
                 const { width, height } = targetPage.getSize();
-                const font = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+                const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+                const fontRegular = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
 
-                const catatan = document.getElementById('editCatatanPdf').value.trim();
-                const kepsekBaru = document.getElementById('editKepsek').value.trim();
-                const idpelBaru = document.getElementById('editIdpel').value.trim();
-                const dayaAwalBaru = document.getElementById('editDayaAwal').value.trim();
-                const dayaAkhirBaru = document.getElementById('editDayaAkhir').value.trim();
+                const isBersedia = document.getElementById('checkBersedia').checked;
+                const isTidakBersedia = document.getElementById('checkTidakBersedia').checked;
+                const kesediaanStatus = isBersedia ? 'BERSEDIA' : (isTidakBersedia ? 'TIDAK_BERSEDIA' : '');
+                const alasanText = document.getElementById('editAlasanKesediaan').value.trim();
+                const namaPenandatangan = document.getElementById('editNamaPenandatangan').value.trim();
+                const jabatanPenandatangan = document.getElementById('editJabatanPenandatangan').value.trim();
 
-                if (catatan) {
-                    targetPage.drawText(`Catatan Koreksi: ${catatan}`, {
-                        x: 40,
-                        y: 45,
-                        size: 9,
-                        font: font,
+                if (kesediaanStatus) {
+                    const labelKesediaan = isBersedia
+                        ? '[X] BERSEDIA menerima bantuan layanan ketenagalistrikan'
+                        : '[X] TIDAK BERSEDIA menerima bantuan dan meminta pembatalan';
+                    targetPage.drawText(labelKesediaan, {
+                        x: 42,
+                        y: height * 0.36,
+                        size: 8.5,
+                        font: fontBold,
+                        color: PDFLib.rgb(0.05, 0.1, 0.25)
+                    });
+                }
+
+                if (alasanText) {
+                    targetPage.drawText(`Alasan / Catatan: ${alasanText}`, {
+                        x: 42,
+                        y: height * 0.335,
+                        size: 8.5,
+                        font: fontRegular,
                         color: PDFLib.rgb(0.1, 0.1, 0.1)
                     });
                 }
+
+                const posXPercent = Number(document.getElementById('sigPosX').value || 24) / 100;
+                const posYPercent = Number(document.getElementById('sigPosY').value || 17) / 100;
+                const xCoord = width * posXPercent;
+                const yCoord = height * posYPercent;
 
                 if (signaturePad && !signaturePad.isEmpty()) {
                     const sigDataUrl = signaturePad.toDataURL('image/png');
                     const sigImage = await pdfDoc.embedPng(sigDataUrl);
 
-                    const posXPercent = Number(document.getElementById('sigPosX').value || 65) / 100;
-                    const posYPercent = Number(document.getElementById('sigPosY').value || 18) / 100;
+                    const sigWidth = 120;
+                    const sigHeight = 46;
 
-                    const sigWidth = 130;
-                    const sigHeight = 55;
-
+                    // Ditempatkan tepat di bawah label "Tanda Tangan" pada blok sekolah
                     targetPage.drawImage(sigImage, {
-                        x: width * posXPercent,
-                        y: height * posYPercent,
+                        x: xCoord,
+                        y: yCoord,
                         width: sigWidth,
                         height: sigHeight
                     });
+                }
 
-                    if (kepsekBaru) {
-                        targetPage.drawText(kepsekBaru, {
-                            x: width * posXPercent,
-                            y: (height * posYPercent) - 12,
-                            size: 9,
-                            font: font,
-                            color: PDFLib.rgb(0, 0, 0)
-                        });
-                    }
+                const signerLabel = [namaPenandatangan, jabatanPenandatangan ? `(${jabatanPenandatangan})` : '']
+                    .filter(Boolean)
+                    .join(' ');
+
+                if (signerLabel) {
+                    targetPage.drawText(signerLabel, {
+                        x: xCoord,
+                        y: yCoord - 14,
+                        size: 8.5,
+                        font: fontBold,
+                        color: PDFLib.rgb(0, 0, 0)
+                    });
                 }
 
                 const modifiedPdfBytes = await pdfDoc.save();
@@ -1791,10 +1825,11 @@ function createJsonResponse(obj) {
                         base64Data: base64Pdf,
                         sourceType: 'inline_sign_edit',
                         editedFields: {
-                            kepsek: kepsekBaru,
-                            idpel: idpelBaru,
-                            dayaAwal: dayaAwalBaru,
-                            dayaAkhir: dayaAkhirBaru
+                            kesediaanStatus: kesediaanStatus,
+                            alasanKesediaan: alasanText,
+                            namaPenandatangan: namaPenandatangan,
+                            jabatanPenandatangan: jabatanPenandatangan,
+                            kepsek: namaPenandatangan
                         }
                     })
                 });
@@ -1806,10 +1841,11 @@ function createJsonResponse(obj) {
                         targetRecord.uploaded = true;
                         targetRecord.uploadedStatus = 'SUDAH UPLOAD';
                         if (result.fileUrl) targetRecord.uploadedFileUrl = result.fileUrl;
-                        targetRecord.kepsek = kepsekBaru;
-                        targetRecord.idpel = idpelBaru;
-                        targetRecord.dayaAwal = dayaAwalBaru;
-                        targetRecord.dayaAkhir = dayaAkhirBaru;
+                        targetRecord.kesediaanStatus = kesediaanStatus;
+                        targetRecord.alasanKesediaan = alasanText;
+                        targetRecord.namaPenandatangan = namaPenandatangan;
+                        targetRecord.jabatanPenandatangan = jabatanPenandatangan;
+                        targetRecord.kepsek = namaPenandatangan;
                     }
 
                     updateSummaryStats();
@@ -2175,4 +2211,3 @@ function createJsonResponse(obj) {
     </script>
 </body>
 </html>
-```[cite: 3]
