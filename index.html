@@ -112,8 +112,8 @@
                         <i data-lucide="refresh-cw" class="w-4 h-4" id="refreshIcon"></i>
                         <span>Segarkan Data</span>
                     </button>
-                    <button onclick="openSetupModal('config')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm shadow-md transition">
-                        <i data-lucide="settings" class="w-4 h-4"></i>
+                    <button onclick="requestProtectedAction('seat', () => openSetupModal('config'))" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm shadow-md transition">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
                         <span>Seat Management</span>
                     </button>
                 </div>
@@ -216,7 +216,10 @@
 
                 <!-- Filter Kecamatan -->
                 <div class="lg:col-span-3">
-                    <label for="filterKecamatan" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Filter Kecamatan</label>
+                    <label for="filterKecamatan" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        <i data-lucide="lock" class="w-3 h-3 text-amber-600"></i>
+                        <span>Filter Kecamatan</span>
+                    </label>
                     <div class="relative">
                         <select id="filterKecamatan" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 focus:bg-white transition appearance-none pr-9">
                             <option value="ALL">Semua Kecamatan</option>
@@ -227,7 +230,10 @@
 
                 <!-- Filter Jenjang -->
                 <div class="lg:col-span-2">
-                    <label for="filterJenjang" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Filter Jenjang</label>
+                    <label for="filterJenjang" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        <i data-lucide="lock" class="w-3 h-3 text-amber-600"></i>
+                        <span>Filter Jenjang</span>
+                    </label>
                     <div class="relative">
                         <select id="filterJenjang" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 focus:bg-white transition appearance-none pr-9">
                             <option value="ALL">Semua Jenjang</option>
@@ -321,6 +327,60 @@
             </div>
         </div>
     </footer>
+
+    <!-- =====================================================================
+         MODAL PASSWORD (MENU FILTER & SEAT MANAGEMENT)
+    ====================================================================== -->
+    <div id="passwordModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+            <div class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm transition-opacity" onclick="closePasswordModal()"></div>
+
+            <div class="relative inline-block w-full max-w-md bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 border border-slate-200">
+                <div class="bg-slate-900 px-6 py-4 flex items-center justify-between text-white">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center">
+                            <i data-lucide="key-round" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 id="passwordModalTitle" class="text-base font-bold">Verifikasi Kata Sandi</h3>
+                            <p id="passwordModalSubtitle" class="text-xs text-slate-400">Masukkan kata sandi untuk melanjutkan</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closePasswordModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <form id="passwordForm" onsubmit="submitPasswordVerification(event)" class="p-6 space-y-4">
+                    <div>
+                        <label for="accessPasswordInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Kata Sandi
+                        </label>
+                        <input
+                            type="password"
+                            id="accessPasswordInput"
+                            autocomplete="off"
+                            placeholder="Masukkan kata sandi..."
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 focus:bg-white transition"
+                        >
+                        <p id="passwordErrorMsg" class="hidden mt-1.5 text-xs font-medium text-rose-600">
+                            Kata sandi salah. Silakan coba lagi.
+                        </p>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button type="button" onclick="closePasswordModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                            Batal
+                        </button>
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition">
+                            <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+                            <span>Buka Akses</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <!-- =====================================================================
          MODAL 0: PRATINJAU DOKUMEN BA GOOGLE DRIVE
@@ -442,7 +502,7 @@
                             </div>
                         </div>
 
-                        <!-- Pengaturan Posisi TTD di Halaman PDF (Default tepat di bawah TK AISYIYAH 08 / Tanda Tangan) -->
+                        <!-- Pengaturan Posisi TTD di Halaman PDF -->
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; font-size:12px;">
                             <div>
                                 <label>Posisi Horizontal (X %)</label>
@@ -602,7 +662,7 @@
                             <i data-lucide="server" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h3 class="text-base font-bold">Integrasi Google Spreadsheet & Google Drive</h3>
+                            <h3 class="text-base font-bold">Seat Management • Integrasi Google Spreadsheet & Drive</h3>
                             <p class="text-xs text-slate-400">Hubungkan portal ini dengan Apps Script Web App Anda</p>
                         </div>
                     </div>
@@ -708,6 +768,9 @@
         const SPREADSHEET_ID = '1UVeF4zTTUXlQ-gSzGmZEU2614qCNLInLr5QgnOiZZbg';
         const SHEET_NAME = 'Sheet1';
         const DRIVE_FOLDER_ID = '129QAtZSKuhND7nbfUbu-Wg647d-lJ36V';
+
+        // Kata sandi untuk menu Filter dan Seat Management
+        const ACCESS_PASSWORD = 'PLNDIGITALBA';
 
         // Ganti dengan URL Web App hasil deploy Apps Script kamu (atau biarkan kosong '' untuk mode sampel)
         const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzVl7yjusK8jHdkPkXYz6ffhNP3_J2RaTdCcj5BLPGkvgR34vFFAMK-mPhKL_Gof-UB/exec';
@@ -1064,6 +1127,107 @@ function createJsonResponse(obj) {
         let currentUploadSchool = null;
         let selectedFileObject = null;
 
+        // State Proteksi Kata Sandi Filter & Seat Management
+        let pendingProtectedCallback = null;
+        let pendingSelectRevert = null;
+
+        function isSessionUnlocked() {
+            return sessionStorage.getItem('pln_digital_ba_unlocked') === '1';
+        }
+
+        function setSessionUnlocked() {
+            sessionStorage.setItem('pln_digital_ba_unlocked', '1');
+        }
+
+        function requestProtectedAction(scope, onSuccess, revertFn = null) {
+            if (isSessionUnlocked()) {
+                if (typeof onSuccess === 'function') onSuccess();
+                return;
+            }
+
+            pendingProtectedCallback = onSuccess;
+            pendingSelectRevert = revertFn;
+
+            const titleEl = document.getElementById('passwordModalTitle');
+            const subtitleEl = document.getElementById('passwordModalSubtitle');
+            const inputEl = document.getElementById('accessPasswordInput');
+            const errorEl = document.getElementById('passwordErrorMsg');
+
+            if (scope === 'seat') {
+                titleEl.textContent = 'Kata Sandi Seat Management';
+                subtitleEl.textContent = 'Masukkan kata sandi untuk membuka Seat Management';
+            } else {
+                titleEl.textContent = 'Kata Sandi Menu Filter';
+                subtitleEl.textContent = 'Masukkan kata sandi untuk menggunakan menu Filter';
+            }
+
+            errorEl.classList.add('hidden');
+            inputEl.value = '';
+            document.getElementById('passwordModal').classList.remove('hidden');
+            lucide.createIcons();
+            setTimeout(() => inputEl.focus(), 50);
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+            document.getElementById('passwordErrorMsg').classList.add('hidden');
+            if (typeof pendingSelectRevert === 'function') {
+                pendingSelectRevert();
+            }
+            pendingProtectedCallback = null;
+            pendingSelectRevert = null;
+        }
+
+        function submitPasswordVerification(event) {
+            event.preventDefault();
+            const inputEl = document.getElementById('accessPasswordInput');
+            const errorEl = document.getElementById('passwordErrorMsg');
+            const enteredPassword = inputEl.value.trim();
+
+            if (enteredPassword === ACCESS_PASSWORD) {
+                setSessionUnlocked();
+                const callbackToRun = pendingProtectedCallback;
+                pendingProtectedCallback = null;
+                pendingSelectRevert = null;
+                document.getElementById('passwordModal').classList.add('hidden');
+                errorEl.classList.add('hidden');
+                if (typeof callbackToRun === 'function') {
+                    callbackToRun();
+                }
+            } else {
+                errorEl.classList.remove('hidden');
+                inputEl.focus();
+                inputEl.select();
+            }
+        }
+
+        function bindProtectedSelectFilter(selectId, previousValueRef) {
+            const selectEl = document.getElementById(selectId);
+            selectEl.addEventListener('change', () => {
+                const nextVal = selectEl.value;
+                const prevVal = previousValueRef.value;
+
+                if (isSessionUnlocked()) {
+                    previousValueRef.value = nextVal;
+                    applyFilters();
+                    return;
+                }
+
+                selectEl.value = prevVal;
+                requestProtectedAction(
+                    'filter',
+                    () => {
+                        selectEl.value = nextVal;
+                        previousValueRef.value = nextVal;
+                        applyFilters();
+                    },
+                    () => {
+                        selectEl.value = prevVal;
+                    }
+                );
+            });
+        }
+
         // State Pratinjau, Edit & Tanda Tangan Langsung
         if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1112,9 +1276,15 @@ function createJsonResponse(obj) {
                 applyFilters();
             });
 
-            document.getElementById('filterKecamatan').addEventListener('change', applyFilters);
-            document.getElementById('filterJenjang').addEventListener('change', applyFilters);
-            document.getElementById('filterStatus').addEventListener('change', applyFilters);
+            const kecState = { value: document.getElementById('filterKecamatan').value };
+            const jenjangState = { value: document.getElementById('filterJenjang').value };
+            const statusState = { value: document.getElementById('filterStatus').value };
+
+            bindProtectedSelectFilter('filterKecamatan', kecState);
+            bindProtectedSelectFilter('filterJenjang', jenjangState);
+            bindProtectedSelectFilter('filterStatus', statusState);
+
+            window.__filterValueRefs = { kecState, jenjangState, statusState };
 
             const dropZone = document.getElementById('dropZone');
             ['dragenter', 'dragover'].forEach(evtName => {
@@ -1262,6 +1432,11 @@ function createJsonResponse(obj) {
 
             if (kecamatanList.includes(prevKec)) kecSelect.value = prevKec;
             if (jenjangList.includes(prevJenjang)) jenjangSelect.value = prevJenjang;
+
+            if (window.__filterValueRefs) {
+                window.__filterValueRefs.kecState.value = kecSelect.value;
+                window.__filterValueRefs.jenjangState.value = jenjangSelect.value;
+            }
         }
 
         function applyFilters() {
@@ -1331,12 +1506,31 @@ function createJsonResponse(obj) {
         }
 
         function resetAllFilters() {
-            document.getElementById('searchInput').value = '';
-            document.getElementById('clearSearchBtn').classList.add('hidden');
-            document.getElementById('filterKecamatan').value = 'ALL';
-            document.getElementById('filterJenjang').value = 'ALL';
-            document.getElementById('filterStatus').value = 'ALL';
-            applyFilters();
+            const performReset = () => {
+                document.getElementById('searchInput').value = '';
+                document.getElementById('clearSearchBtn').classList.add('hidden');
+                document.getElementById('filterKecamatan').value = 'ALL';
+                document.getElementById('filterJenjang').value = 'ALL';
+                document.getElementById('filterStatus').value = 'ALL';
+                if (window.__filterValueRefs) {
+                    window.__filterValueRefs.kecState.value = 'ALL';
+                    window.__filterValueRefs.jenjangState.value = 'ALL';
+                    window.__filterValueRefs.statusState.value = 'ALL';
+                }
+                applyFilters();
+            };
+
+            const hasFilterSelected =
+                document.getElementById('filterKecamatan').value !== 'ALL' ||
+                document.getElementById('filterJenjang').value !== 'ALL' ||
+                document.getElementById('filterStatus').value !== 'ALL';
+
+            if (!hasFilterSelected) {
+                performReset();
+                return;
+            }
+
+            requestProtectedAction('filter', performReset);
         }
 
         function setViewMode(mode) {
@@ -1653,8 +1847,8 @@ function createJsonResponse(obj) {
         async function openPreviewAndSignModal(schoolItem) {
             const activeWebAppUrl = gasWebAppUrl || DEFAULT_GAS_WEB_APP_URL;
             if (!activeWebAppUrl || !activeWebAppUrl.startsWith('https://')) {
-                alert('URL Google Apps Script Web App belum dikonfigurasi. Silakan atur URL Web App terlebih dahulu pada menu Konfigurasi Apps Script.');
-                openSetupModal('config');
+                alert('URL Google Apps Script Web App belum dikonfigurasi. Silakan atur URL Web App terlebih dahulu pada menu Seat Management.');
+                requestProtectedAction('seat', () => openSetupModal('config'));
                 return;
             }
 
@@ -2156,7 +2350,7 @@ function createJsonResponse(obj) {
                     showUploadAlert('success', `
                         <strong>Simulasi Upload Berhasil (Mode Pratinjau)!</strong><br>
                         File siap disimpan dengan nama: <code class="font-mono bg-emerald-100 px-1 rounded">${escapeHtml(formattedFileName)}</code>.<br>
-                        <span class="text-emerald-700">Catatan: Pasang URL Google Apps Script pada tombol <strong>Konfigurasi Apps Script</strong> di atas agar file fisik otomatis masuk ke folder Drive pusat.</span>
+                        <span class="text-emerald-700">Catatan: Pasang URL Google Apps Script pada tombol <strong>Seat Management</strong> di atas agar file fisik otomatis masuk ke folder Drive pusat.</span>
                     `);
                 }
             } catch (err) {
